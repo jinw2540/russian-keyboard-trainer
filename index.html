@@ -75,6 +75,15 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
+    html:lang(ja), html:lang(ja) body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Segoe UI", Roboto, sans-serif;
+    }
+    html:lang(zh-CN), html:lang(zh-CN) body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+    }
+    html:lang(zh-TW), html:lang(zh-TW) body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+    }
     h1, h2, h3, p { margin: 0; }
     button, input, select, textarea { font: inherit; color: inherit; }
     button { background: transparent; border: 0; cursor: pointer; }
@@ -780,6 +789,12 @@
           <select id="sel-ui-lang" aria-label="Interface language" class="select-card">
             <option value="ko">한국어 (KO)</option>
             <option value="en">English (EN)</option>
+            <option value="ja">日本語 (JA)</option>
+            <option value="zh-CN">简体中文 (ZH-CN)</option>
+            <option value="zh-TW">繁體中文 (ZH-TW)</option>
+            <option value="es">Español (ES)</option>
+            <option value="fr">Français (FR)</option>
+            <option value="de">Deutsch (DE)</option>
             <option value="ru">Русский (RU)</option>
           </select>
         </div>
@@ -1053,6 +1068,8 @@
             <option value="qwerty">QWERTY</option>
             <option value="qwertz">QWERTZ (DE)</option>
             <option value="azerty">AZERTY (FR)</option>
+            <option value="jis">JIS (JP)</option>
+            <option value="es">QWERTY (ES)</option>
           </select>
           <label class="inline-check">
             <input id="chk-zones" type="checkbox" checked />
@@ -1158,9 +1175,18 @@
       const STORAGE_V3 = 'jcuken_master_v3';
       const LEGACY_KEYS = ['jcuken_master_v2', 'jcuken_master_v1'];
 
+      const SUPPORTED_UI_LANGS = new Set(['ko', 'en', 'ru', 'ja', 'zh-CN', 'zh-TW', 'es', 'fr', 'de']);
       function detectDefaultUiLang() {
         const nav = (navigator.language || 'ko').toLowerCase();
         if (nav.startsWith('ko')) return 'ko';
+        if (nav.startsWith('ja')) return 'ja';
+        if (nav.startsWith('zh')) {
+          if (nav.includes('tw') || nav.includes('hk') || nav.includes('mo') || nav.includes('hant')) return 'zh-TW';
+          return 'zh-CN';
+        }
+        if (nav.startsWith('es')) return 'es';
+        if (nav.startsWith('fr')) return 'fr';
+        if (nav.startsWith('de')) return 'de';
         if (nav.startsWith('ru')) return 'ru';
         return 'en';
       }
@@ -1190,6 +1216,8 @@
             const parsed = JSON.parse(rawV3);
             const prefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
             if (prefs.fadeMode === 'cyrillic') prefs.fadeMode = 'target';
+            if (!SUPPORTED_UI_LANGS.has(prefs.uiLang)) prefs.uiLang = detectDefaultUiLang();
+            if (!window.BASE_KEYBOARDS || !window.BASE_KEYBOARDS[prefs.baseKb]) prefs.baseKb = 'qwerty';
             return {
               statsByLayout: parsed.statsByLayout || {},
               customDecksByLayout: parsed.customDecksByLayout || {},
