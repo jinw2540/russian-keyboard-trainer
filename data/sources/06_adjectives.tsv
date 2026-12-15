@@ -1,0 +1,197 @@
+ru	stress	ko	pron	pos	level	tags
+хороший	хоро́ший	좋은	하로쉬이	형용사	A1	adjectives
+плохой	плохо́й	나쁜	쁠라호이	형용사	A1	adjectives
+большой	большо́й	큰	발쇼이	형용사	A1	adjectives
+маленький	ма́ленький	작은	말렌끼이	형용사	A1	adjectives
+новый	но́вый	새로운	노브이	형용사	A1	adjectives
+старый	ста́рый	오래된 / 늙은	스따르이	형용사	A1	adjectives
+молодой	молодо́й	젊은 / 어린	말라도이	형용사	A1	adjectives,people
+красивый	краси́вый	아름다운 / 예쁜	끄라시브이	형용사	A1	adjectives
+симпатичный	симпати́чный	호감 가는 / 매력적인	심빠찌치느이	형용사	A2	adjectives,people
+умный	у́мный	똑똑한 / 현명한	움느이	형용사	A1	adjectives,people
+глупый	глу́пый	어리석은	글루쁴	형용사	A2	adjectives,people
+добрый	до́брый	친절한 / 선한	도브르이	형용사	A1	adjectives,people
+злой	злой	화가 난 / 사악한	즐로이	형용사	A2	adjectives,people
+весёлый	весёлый	명랑한 / 즐거운	베숄르이	형용사	A1	adjectives,people
+грустный	гру́стный	슬픈 / 우울한	그루스느이	형용사	A2	adjectives,people
+счастливый	счастли́вый	행복한	샤슬리브이	형용사	A1	adjectives,society
+спокойный	споко́йный	차분한 / 조용한	스빠꼬이느이	형용사	A2	adjectives
+нервный	не́рвный	신경질적인 / 긴장한	네르브느이	형용사	B1	adjectives,people
+сильный	си́льный	강한 / 힘센	실느이	형용사	A1	adjectives
+слабый	сла́бый	약한	슬라브이	형용사	A2	adjectives
+быстрый	бы́стрый	빠른	브이스뜨르이	형용사	A1	adjectives
+медленный	ме́дленный	느린	메들렌느이	형용사	A1	adjectives
+высокий	высо́кий	높은 / 키가 큰	브이소끼이	형용사	A1	adjectives
+низкий	ни́зкий	낮은 / 키가 작은	니스끼이	형용사	A1	adjectives
+длинный	дли́нный	긴	들린느이	형용사	A1	adjectives
+короткий	коро́ткий	짧은	까로뜨끼이	형용사	A1	adjectives
+широкий	широ́кий	넓은 / 폭이 넓은	쉬로끼이	형용사	A2	adjectives
+узкий	у́зкий	좁은	우스끼이	형용사	A2	adjectives
+глубокий	глубо́кий	깊은	글루보끼이	형용사	A2	adjectives
+толстый	то́лстый	두꺼운 / 뚱뚱한	똘스뜨이	형용사	A2	adjectives
+тонкий	то́нкий	얇은 / 가는	똔끼이	형용사	A2	adjectives
+тяжёлый	тяжёлый	무거운 / 힘든	땨졸르이	형용사	A1	adjectives
+лёгкий	лёгкий	가벼운 / 쉬운	료흐끼이	형용사	A1	adjectives
+твёрдый	твёрдый	단단한 / 딱딱한	뜨뵤르드이	형용사	B1	adjectives
+мягкий	мя́гкий	부드러운 / 푹신한	먀흐끼이	형용사	A2	adjectives
+острый	о́стрый	날카로운 / 매운	오스뜨르이	형용사	A2	adjectives,food
+горячий	горя́чий	뜨거운	가랴치이	형용사	A1	adjectives,food
+тёплый	тёплый	따뜻한	뚀쁠르이	형용사	A1	adjectives,nature
+холодный	холо́дный	차가운 / 추운	할로드느이	형용사	A1	adjectives,nature
+прохладный	прохла́дный	서늘한 / 시원한	쁘라흘라드느이	형용사	A2	adjectives,nature
+жаркий	жа́ркий	무더운	자르끼이	형용사	A1	adjectives,nature
+свежий	све́жий	신선한 / 상쾌한	스베지이	형용사	A1	adjectives,food
+вкусный	вку́сный	맛있는	프꾸스느이	형용사	A1	adjectives,food
+сладкий	сла́дкий	달콤한	슬라뜨끼이	형용사	A1	adjectives,food
+кислый	ки́слый	신맛의	끼슬르이	형용사	A2	adjectives,food
+солёный	солёный	짠	살료느이	형용사	A2	adjectives,food
+горький	го́рький	쓴	고르끼이	형용사	A2	adjectives,food
+сытый	сы́тый	배부른	스이뜨이	형용사	A2	adjectives,food
+голодный	голо́дный	배고픈	갈로드느이	형용사	A1	adjectives,food
+чистый	чи́стый	깨끗한 / 순수한	치스뜨이	형용사	A1	adjectives,home
+грязный	гря́зный	더러운	그랴즈느이	형용사	A1	adjectives,home
+сухой	сухо́й	마른 / 건조한	수호이	형용사	A2	adjectives,nature
+мокрый	мо́крый	젖은	모끄르이	형용사	A2	adjectives,nature
+светлый	све́тлый	밝은 / 환한	스베뜰르이	형용사	A1	adjectives
+тёмный	тёмный	어두운 / 짙은	뚬느이	형용사	A1	adjectives
+яркий	я́ркий	선명한 / 눈부신	야르끼이	형용사	A2	adjectives
+белый	бе́лый	하얀색의	벨르이	형용사	A1	adjectives
+чёрный	чёрный	검은색의	초르느이	형용사	A1	adjectives
+красный	кра́сный	빨간색의	끄라스느이	형용사	A1	adjectives
+синий	си́ний	파란색의 (짙은)	시니이	형용사	A1	adjectives
+голубой	голубо́й	하늘색의	갈루보이	형용사	A1	adjectives
+зелёный	зелёный	초록색의	젤료느이	형용사	A1	adjectives
+жёлтый	жёлтый	노란색의	졸뜨이	형용사	A1	adjectives
+оранжевый	ора́нжевый	주황색의	아란제브이	형용사	A2	adjectives
+фиолетовый	фиоле́товый	보라색의	피알레따브이	형용사	A2	adjectives
+розовый	ро́зовый	분홍색의	로자브이	형용사	A2	adjectives
+коричневый	кори́чневый	갈색의	까리치네브이	형용사	A2	adjectives
+серый	се́рый	회색의	세르이	형용사	A1	adjectives
+золотой	золото́й	금빛의 / 황금의	잘라또이	형용사	A2	adjectives
+серебряный	сере́бряный	은빛의 / 은의	세레브랴느이	형용사	B1	adjectives
+тихий	ти́хий	조용한	찌히이	형용사	A1	adjectives
+громкий	гро́мкий	시끄러운 / 큰 소리의	그롬끼이	형용사	A2	adjectives
+дорогой	дорого́й	비싼 / 소중한	다라고이	형용사	A1	adjectives,travel
+дешёвый	дешёвый	저렴한 / 싼	제쇼브이	형용사	A1	adjectives,travel
+бесплатный	беспла́тный	무료의	베스쁠라뜨느이	형용사	A2	adjectives,travel
+богатый	бога́тый	부유한 / 풍부한	바가뜨이	형용사	A2	adjectives
+бедный	бе́дный	가난한 / 불쌍한	베드느이	형용사	A2	adjectives
+важный	ва́жный	중요한	바즈느이	형용사	A1	adjectives,work
+главный	гла́вный	주요한 / 핵심의	글라브느이	형용사	A1	adjectives,work
+нужный	ну́жный	필요한	누즈느이	형용사	A1	adjectives
+полезный	поле́зный	유용한 / 건강에 좋은	빨레즈느이	형용사	A2	adjectives,food
+вредный	вре́дный	해로운	브레드느이	형용사	A2	adjectives
+интересный	интере́сный	흥미로운 / 재미있는	인쩨레스느이	형용사	A1	adjectives
+скучный	ску́чный	지루한	스꾸쉬느이	형용사	A1	adjectives
+простой	просто́й	간단한 / 단순한	쁘라스또이	형용사	A1	adjectives
+сложный	сло́жный	복잡한 / 어려운	슬로즈느이	형용사	A1	adjectives,work
+трудный	тру́дный	어려운 / 힘든	뜨루드느이	형용사	A1	adjectives,work
+понятный	поня́тный	이해하기 쉬운	빠냐뜨느이	형용사	A2	adjectives
+верный	ве́рный	옳은 / 충실한	베르느이	형용사	A2	adjectives
+правильный	пра́вильный	올바른 / 정확한	쁘라빌느이	형용사	A1	adjectives,work
+точный	то́чный	정확한	또치느이	형용사	A2	adjectives,work
+возможный	возмо́жный	가능한	바즈모즈느이	형용사	A2	adjectives
+удобный	удо́бный	편리한 / 편안한	우도브느이	형용사	A1	adjectives,home
+уютный	ую́тный	아늑한	우유뜨느이	형용사	A2	adjectives,home
+опасный	опа́сный	위험한	아빠스느이	형용사	A2	adjectives,travel
+безопасный	безопа́сный	안전한	베자빠스느이	형용사	A2	adjectives,travel
+свободный	свобо́дный	자유로운 / 빈	스바보드느이	형용사	A1	adjectives
+занятой	занято́й	바쁜	자냐또이	형용사	A2	adjectives,work
+готовый	гото́вый	준비된 / 완성된	가또브이	형용사	A1	adjectives
+полный	по́лный	가득 찬 / 완전한	뽈느이	형용사	A2	adjectives
+пустой	пусто́й	비어 있는	뿌스또이	형용사	A2	adjectives
+открытый	откры́тый	열려 있는 / 개방적인	아뜨끄르이뜨이	형용사	A1	adjectives
+закрытый	закры́тый	닫혀 있는	자끄르이뜨이	형용사	A1	adjectives
+близкий	бли́зкий	가까운 / 친한	블리스끼이	형용사	A2	adjectives
+далёкий	далёкий	먼 / 아득한	달료끼이	형용사	A2	adjectives,travel
+правый	пра́вый	오른쪽의 / 옳은	쁘라브이	형용사	A1	adjectives,travel
+левый	ле́вый	왼쪽의	레브이	형용사	A1	adjectives,travel
+верхний	ве́рхний	위쪽의	베르흐니이	형용사	A2	adjectives
+нижний	ни́жний	아래쪽의	니즈니이	형용사	A2	adjectives
+средний	сре́дний	중간의 / 평균의	스레드니이	형용사	A2	adjectives
+внешний	вне́шний	외부의 / 겉의	브네쉬니이	형용사	B1	adjectives
+внутренний	вну́тренний	내부의 / 국내의	브누뜨렌니이	형용사	B1	adjectives
+ранний	ра́нний	이른 / 초기의	란니이	형용사	A2	adjectives,time
+поздний	по́здний	늦은	뽀즈니이	형용사	A2	adjectives,time
+бывший	бы́вший	이전의 / 전(前)	븨프쉬이	형용사	B1	adjectives
+современный	совреме́нный	현대의 / 최신의	사브레멘느이	형용사	A2	adjectives,society
+древний	дре́вний	고대의 / 아주 오래된	드레브니이	형용사	B1	adjectives,society
+частый	ча́стый	잦은 / 빈번한	차스뜨이	형용사	B1	adjectives
+редкий	ре́дкий	드문 / 희귀한	레뜨끼이	형용사	A2	adjectives
+обычный	обы́чный	평범한 / 보통의	아븨치느이	형용사	A1	adjectives
+необычный	необы́чный	특이한 / 색다른	네아븨치느이	형용사	A2	adjectives
+особенный	осо́бенный	특별한	아소벤느이	형용사	A2	adjectives
+разный	ра́зный	다양한 / 서로 다른	라즈느이	형용사	A1	adjectives
+одинаковый	одина́ковый	똑같은 / 동일한	아지나까브이	형용사	A2	adjectives
+похожий	похо́жий	비슷한 / 닮은	빠호지이	형용사	A2	adjectives
+общий	о́бщий	공통의 / 전체의	옵쉬이	형용사	A2	adjectives
+личный	ли́чный	개인적인	리치느이	형용사	A2	adjectives,people
+знакомый	знако́мый	친숙한 / 아는 사람	즈나꼬므이	형용사	A1	adjectives,people
+известный	изве́стный	유명한 / 알려진	이즈베스느이	형용사	A1	adjectives,society
+популярный	популя́рный	인기 있는	빠뿔랴르느이	형용사	A2	adjectives,society
+родной	родно́й	고향의 / 친~ / 모국의	라드노이	형용사	A2	adjectives,people
+иностранный	иностра́нный	외국의	이나스뜨란느이	형용사	A1	adjectives,travel
+русский	ру́сский	러시아의 / 러시아어	루스끼이	형용사	A1	adjectives,travel
+корейский	коре́йский	한국의 / 한국어	까레이스끼이	형용사	A1	adjectives,travel
+английский	англи́йский	영국의 / 영어	안글리스끼이	형용사	A1	adjectives,travel
+международный	междунаро́дный	국제적인	메즈두나로드느이	형용사	B1	adjectives,travel
+местный	ме́стный	현지의 / 지역의	메스느이	형용사	A2	adjectives,travel
+городской	городско́й	도시의 / 시내의	가라쯔꼬이	형용사	A2	adjectives,travel
+домашний	дома́шний	집의 / 가정의	다마쉬니이	형용사	A1	adjectives,home
+рабочий	рабо́чий	업무용의 / 평일의	라보치이	형용사	A2	adjectives,work
+здоровый	здоро́вый	건강한	즈다로브이	형용사	A1	adjectives,people
+больной	больно́й	아픈 / 환자	발노이	형용사	A2	adjectives,people
+усталый	уста́лый	피곤한	우스딸르이	형용사	A2	adjectives,people
+честный	че́стный	정직한	체스느이	형용사	B1	adjectives,people
+вежливый	ве́жливый	예의 바른	베즐리브이	형용사	A2	adjectives,people
+серьёзный	серьёзный	진지한 / 심각한	세료즈느이	형용사	A2	adjectives,people
+смешной	смешно́й	웃긴 / 재미있는	스메쉬노이	형용사	A2	adjectives,people
+странный	стра́нный	이상한 / 묘한	스뜨란느이	형용사	A2	adjectives
+страшный	стра́шный	무서운 / 끔찍한	스뜨라쉬느이	형용사	A2	adjectives
+приятный	прия́тный	기분 좋은 / 유쾌한	쁘리야뜨느이	형용사	A1	adjectives,greetings
+отличный	отли́чный	훌륭한 / 뛰어난	아뜰리치느이	형용사	A1	adjectives,greetings
+прекрасный	прекра́сный	멋진 / 아름다운	쁘레끄라스느이	형용사	A1	adjectives,greetings
+чудесный	чуде́сный	경이로운 / 멋진	추제스느이	형용사	A2	adjectives
+ужасный	ужа́сный	끔찍한 / 최악의	우자스느이	형용사	A2	adjectives
+настоящий	настоя́щий	진짜의 / 진정한	나스따야쉬이	형용사	A2	adjectives
+живой	живо́й	살아 있는 / 생생한	지보이	형용사	A2	adjectives
+природный	приро́дный	자연의 / 천연의	쁘리로드느이	형용사	B1	adjectives,nature
+солнечный	со́лнечный	화창한 / 햇빛이 드는	솔네치느이	형용사	A1	adjectives,nature
+дождливый	дождли́вый	비가 오는	다즈들리브이	형용사	A2	adjectives,nature
+снежный	сне́жный	눈이 많이 오는	스네즈느이	형용사	A2	adjectives,nature
+пасмурный	па́смурный	흐린 (날씨)	빠스무르느이	형용사	B1	adjectives,nature
+ветреный	ве́треный	바람이 부는	베뜨레느이	형용사	B1	adjectives,nature
+морозный	моро́зный	매우 추운 / 혹한의	마로즈느이	형용사	B1	adjectives,nature
+утренний	у́тренний	아침의	우뜨렌니이	형용사	A2	adjectives,time
+вечерний	вече́рний	저녁의	베체르니이	형용사	A2	adjectives,time
+ночной	ночно́й	밤의 / 야간의	나치노이	형용사	A2	adjectives,time
+летний	ле́тний	여름의	레뜨니이	형용사	A2	adjectives,nature
+зимний	зи́мний	겨울의	짐니이	형용사	A2	adjectives,nature
+весенний	весе́нний	봄의	베센니이	형용사	A2	adjectives,nature
+осенний	осе́нний	가을의	아센니이	형용사	A2	adjectives,nature
+деревянный	деревя́нный	나무로 된	제레뱐느이	형용사	B1	adjectives,home
+стеклянный	стекля́нный	유리로 된	스쪠끌랸느이	형용사	B1	adjectives,home
+бумажный	бума́жный	종이로 된	부마즈느이	형용사	B1	adjectives,work
+железный	желе́зный	철로 된	젤레즈느이	형용사	B1	adjectives
+пластиковый	пла́стиковый	플라스틱의	쁠라스찌까브이	형용사	B1	adjectives
+электронный	электро́нный	전자의 / 디지털의	엘레끄뜨론느이	형용사	A2	adjectives,work
+цифровой	цифрово́й	디지털의	찌프라보이	형용사	B1	adjectives,work
+прямой	прямо́й	똑바른 / 직통의	쁘랴모이	형용사	A2	adjectives,travel
+круглый	кру́глый	둥근	끄루글르이	형용사	A2	adjectives
+квадратный	квадра́тный	정사각형의	끄바드라뜨느이	형용사	B1	adjectives
+острый	о́стрый	매콤한 / 예리한	오스뜨르이	형용사	A2	adjectives,food
+активный	акти́вный	활동적인 / 적극적인	아끄찌브느이	형용사	A2	adjectives
+эффективный	эффекти́вный	효과적인 / 효율적인	에페끄찌브느이	형용사	B1	adjectives,work
+уверенный	уве́ренный	자신감 있는 / 확신하는	우베렌느이	형용사	B1	adjectives
+успешный	успе́шный	성공적인	우스뻬쉬느이	형용사	B1	adjectives,work
+надёжный	надёжный	믿음직한 / 신뢰할 수 있는	나됴즈느이	형용사	B1	adjectives
+внимательный	внима́тельный	주의 깊은 / 세심한	브니마쩰느이	형용사	B1	adjectives,people
+талантливый	тала́нтливый	재능 있는	딸란뜰리브이	형용사	B1	adjectives,people
+терпеливый	терпели́вый	참을성 있는	쪠르뻴리브이	형용사	B1	adjectives,people
+скромный	скро́мный	겸손한 / 소박한	스끄롬느이	형용사	B1	adjectives,people
+гордый	го́рдый	자랑스러운 / 자존심 센	고르드이	형용사	B1	adjectives,people
+нежный	не́жный	다정한 / 부드러운	네즈느이	형용사	B1	adjectives,society
+искренний	и́скренний	진심 어린 / 솔직한	이스끄렌니이	형용사	B1	adjectives,society
+справедливый	справедли́вый	공정한 / 정의로운	스쁘라베들리브이	형용사	B1	adjectives,society
+ответственный	отве́тственный	책임감 있는	아뜨베쯔뜨벤느이	형용사	B1	adjectives,work
+самостоятельный	самостоя́тельный	독립적인 / 스스로 하는	사마스따야쩰느이	형용사	B1	adjectives,work
