@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
-Build & validate the Russian ЙЦУКЕН vocabulary dataset.
+Multi-layout & multi-locale vocabulary builder and validator.
 
-Reads curated TSV source files in data/sources/ (plus optional user TSV/CSV or
-Kaikki/Wiktionary Russian JSONL dumps), validates Cyrillic-only characters and
-stress alignment, automatically assigns cumulative ЙЦУКЕН curriculum stages
-(1..5), generates fallback Korean pronunciation hints when missing, and writes:
-  - data/words.json  (structured JSON for tooling/inspection)
-  - data/words.js    (zero-CORS browser bundle for GitHub Pages & file://)
+Builds separated language-neutral word cores and per-UI-locale translation/pronunciation
+packs for zero-CORS static hosting (GitHub Pages & local file://):
+  - data/<lang>/words.js      (window.TARGET_WORD_CORES[<lang>])
+  - data/<lang>/loc.<ui>.js   (window.TARGET_LOCS['<lang>:<ui>'])
+  - data/words.json           (consolidated Russian JSON export)
+
+Supported target languages: ru (Russian), uk (Ukrainian), el (Modern Greek)
+Supported UI locales: ko (Korean), en (English), ru (Russian)
 
 Usage:
-  python3 scripts/build_words.py
-  python3 scripts/build_words.py --add-tsv my_extra.tsv
-  python3 scripts/build_words.py --kaikki kaikki-ru.jsonl --kaikki-limit 500
+  python3 scripts/build_words.py --check
+  python3 scripts/build_words.py --add-tsv my_ru_words.tsv
+  python3 scripts/build_words.py --kaikki kaikki-ru.jsonl --kaikki-stages 1,2 --kaikki-limit 500
 """
 
 from __future__ import annotations
@@ -27,53 +29,101 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-# Standard ЙЦУКЕН cumulative stage letter sets
-STAGE_ADDITIONS: list[tuple[int, str]] = [
-    (1, "фывапролдж"),
-    (2, "укенгз"),
-    (3, "ячсмит"),
-    (4, "йцшщхъ"),
-    (5, "ьбюэё"),
-]
-
-STAGE_SETS: list[tuple[int, set[str]]] = []
-_acc: set[str] = set()
-for _stage_num, _chars in STAGE_ADDITIONS:
-    _acc |= set(_chars)
-    STAGE_SETS.append((_stage_num, set(_acc)))
-
-ALL_CYRILLIC_LOWER = set("абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
-ALLOWED_WORD_CHARS = ALL_CYRILLIC_LOWER | {" ", "-"}
-ALLOWED_SENTENCE_CHARS = ALLOWED_WORD_CHARS | {".", ",", "?", "!", ":", ";", '"', "(", ")"}
 COMBINING_ACUTE = "\u0301"
-VOWELS = set("аеёиоуыэюя")
 LATIN_RE = re.compile(r"[A-Za-z]")
 
+POS_NORMALIZE = {
+    "명사": "noun", "noun": "noun",
+    "동사": "verb", "verb": "verb",
+    "형용사": "adj", "adj": "adj", "adjective": "adj",
+    "부사": "adv", "adv": "adv", "adverb": "adv",
+    "대명사": "pron", "pron": "pron", "pronoun": "pron",
+    "수사": "num", "num": "num", "numeral": "num",
+    "전치사": "prep", "prep": "prep", "preposition": "prep",
+    "접속사": "conj", "conj": "conj", "conjunction": "conj",
+    "표현": "phrase", "phrase": "phrase", "intj": "phrase",
+}
 
-def compute_min_stage(word: str) -> int:
-    """Return the lowest curriculum stage (1..5) that unlocks every letter in word."""
-    letters = {ch for ch in word.lower() if ch in ALL_CYRILLIC_LOWER}
-    for stage_num, unlocked in STAGE_SETS:
-        if letters.issubset(unlocked):
+TARGET_CONFIGS: dict[str, dict[str, Any]] = {
+    "ru": {
+        "alphabet": set("абвгдеёжзийклмнопрстуфхцчшщъыьэюя"),
+        "extra_word_chars": {" ", "-"},
+        "extra_sent_chars": {" ", "-", ".", ",", "?", "!", ":", ";", '"', "(", ")"},
+        "stages": [
+            (1, "фывапролдж"),
+            (2, "укенгз"),
+            (3, "ячсмит"),
+            (4, "йцшщхъ"),
+            (5, "ьбюэё"),
+        ],
+    },
+    "uk": {
+        "alphabet": set("абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"),
+        "extra_word_chars": {" ", "-", "'"},
+        "extra_sent_chars": {" ", "-", "'", ".", ",", "?", "!", ":", ";", '"', "(", ")"},
+        "stages": [
+            (1, "фівапролдж"),
+            (2, "укенгз"),
+            (3, "ячсмит"),
+            (4, "йцшщхї"),
+            (5, "ьбюєґ'"),
+        ],
+    },
+    "el": {
+        "alphabet": set("αβγδεζηθικλμνξοπρσςτυφχψω"),
+        "extra_word_chars": {" ", "-"},
+        "extra_sent_chars": {" ", "-", ".", ",", ";", "?", "!", ":", '"', "(", ")"},
+        "stages": [
+            (1, "ασδφγηξκλ"),
+            (2, "ερτιοπ"),
+            (3, "νμυς"),
+            (4, "θωβ"),
+            (5, "ζχψ"),
+        ],
+    },
+}
+
+GREEK_STRIP_MAP = str.maketrans({
+    "ά": "α", "έ": "ε", "ή": "η", "ί": "ι", "ό": "ο", "ύ": "υ", "ώ": "ω",
+    "ϊ": "ι", "ϋ": "υ", "ΐ": "ι", "ΰ": "υ",
+    "Ά": "Α", "Έ": "Ε", "Ή": "Η", "Ί": "Ι", "Ό": "Ο", "Ύ": "Υ", "Ώ": "Ω",
+    "Ϊ": "Ι", "Ϋ": "Υ",
+})
+
+
+def strip_diacritics(text: str, lang: str) -> str:
+    if lang == "el":
+        return text.translate(GREEK_STRIP_MAP).replace(COMBINING_ACUTE, "")
+    return text.replace(COMBINING_ACUTE, "")
+
+
+def compute_min_stage(word: str, lang: str) -> int:
+    cfg = TARGET_CONFIGS[lang]
+    letters = {ch for ch in word.lower() if ch in cfg["alphabet"] or (lang == "uk" and ch == "'")}
+    acc: set[str] = set()
+    for stage_num, chars in cfg["stages"]:
+        acc |= set(chars)
+        if letters.issubset(acc):
             return stage_num
     return 5
 
 
-def validate_stress(ru: str, stress: str) -> tuple[str, int]:
-    """
-    Validate stress string against plain ru word and return (clean_stress, stress_idx).
-    stress_idx is the 0-based index of the stressed vowel in ru, or -1 if unmarked.
-    """
+def validate_stress(word: str, stress: str, lang: str) -> tuple[str, int]:
     stress = (stress or "").strip()
     if not stress:
-        # ё is always stressed in Russian
-        yo_idx = ru.lower().find("ё")
-        return (ru, yo_idx)
+        yo = word.lower().find("ё") if lang == "ru" else -1
+        return (word, yo)
 
-    # Normalize NFC then decompose combining acute cleanly
-    stripped = stress.replace(COMBINING_ACUTE, "")
-    if stripped != ru:
-        raise ValueError(f"Stress mismatch: ru={ru!r}, stress={stress!r} (stripped={stripped!r})")
+    stripped = strip_diacritics(stress, lang)
+    if stripped != word:
+        raise ValueError(f"[{lang}] Stress mismatch: word={word!r}, stress={stress!r}, stripped={stripped!r}")
+
+    if lang == "el":
+        stress_idx = -1
+        for i, ch in enumerate(stress):
+            if ch in "άέήίόύώΐΰΆΈΉΊΌΎΏ":
+                stress_idx = i
+        return (stress, stress_idx)
 
     stress_idx = -1
     plain_pos = 0
@@ -82,80 +132,133 @@ def validate_stress(ru: str, stress: str) -> tuple[str, int]:
             stress_idx = plain_pos - 1
         else:
             plain_pos += 1
-
-    if stress_idx == -1:
-        yo_idx = ru.lower().find("ё")
-        if yo_idx != -1:
-            stress_idx = yo_idx
-
+    if stress_idx == -1 and lang == "ru":
+        yo = word.lower().find("ё")
+        if yo != -1:
+            stress_idx = yo
     return (stress, stress_idx)
 
 
-def russian_to_korean_pron(ru: str, stress_idx: int = -1) -> str:
-    """
-    Generate an approximate Korean phonetic reading guide for Russian words.
-    Used as an automatic fallback when imported TSV/CSV/Kaikki entries omit pron.
-    """
-    words = ru.strip().split()
-    if len(words) > 1:
-        return " ".join(russian_to_korean_pron(w, -1) for w in words)
+# ------------------------------------------------------------------
+# Phonetic Helpers (Russian -> Korean, Russian -> Latin)
+# ------------------------------------------------------------------
+RU_VOWELS = set("аеёиоуыэюя")
+RU_LATIN_IRREGULAR = {
+    "что": "shto",
+    "сегодня": "si-VOD-nya",
+    "пожалуйста": "pa-ZHA-lu-sta",
+    "здравствуйте": "ZDRA-stvuy-tye",
+    "здравствуй": "ZDRA-stvuy",
+    "конечно": "ka-NYESH-na",
+    "солнце": "SON-tse",
+    "сердце": "SYER-tse",
+    "счастье": "SHCHA-stye",
+    "счастливый": "shcha-SLI-vy",
+    "чувство": "CHU-stva",
+    "чувствовать": "CHU-stva-vat'",
+    "мужчина": "mu-SHCHI-na",
+    "дождь": "dosht'",
+    "счёт": "shchyot",
+    "его": "yi-VO",
+    "её": "yi-YO",
+    "всего": "fsi-VO",
+    "ничего": "ni-chi-VO",
+    "хорошо": "kha-ra-SHO",
+    "спасибо": "spa-SI-ba",
+    "привет": "pri-VYET",
+    "поздно": "POZ-na",
+    "праздник": "PRAZ-nik",
+    "лестница": "LYES-ni-tsa",
+    "честный": "CHES-ny",
+    "известный": "iz-VYES-ny",
+    "грустный": "GRUS-ny",
+    "местный": "MYES-ny",
+    "окрестность": "a-KRYE-snast'",
+}
 
-    w = ru.lower().strip()
+
+def russian_to_latin_pron(word: str, stress_idx: int = -1) -> str:
+    parts = word.strip().split()
+    if len(parts) > 1:
+        return " ".join(russian_to_latin_pron(p, -1) for p in parts)
+    w = word.lower().strip()
     if not w:
         return ""
+    if w in RU_LATIN_IRREGULAR:
+        return RU_LATIN_IRREGULAR[w]
 
-    # Locate stressed vowel if not specified
     if stress_idx < 0:
         yo = w.find("ё")
         if yo != -1:
             stress_idx = yo
         else:
-            vowel_positions = [i for i, c in enumerate(w) if c in VOWELS]
-            if len(vowel_positions) == 1:
-                stress_idx = vowel_positions[0]
+            vpos = [i for i, c in enumerate(w) if c in RU_VOWELS]
+            if len(vpos) == 1:
+                stress_idx = vpos[0]
 
-    # Simple syllable-oriented Hangul transcription
-    # Maps (consonant, vowel) or standalone letters cleanly for learners
+    # Simple readable phonetic romanization highlighting stressed vowel
+    mapping = {
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "ye", "ё": "yo",
+        "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
+        "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+        "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
+        "ъ": "", "ы": "y", "ь": "'", "э": "e", "ю": "yu", "я": "ya", "-": "-",
+    }
+    devoice = {"б": "p", "в": "f", "г": "k", "д": "t", "ж": "sh", "з": "s"}
+    out: list[str] = []
+    n = len(w)
+    i = 0
+    while i < n:
+        ch = w[i]
+        # Handle -ться / -тся -> -tsa
+        if w[i:] in {"тся", "ться"}:
+            out.append("tsa")
+            break
+        # Unstressed о -> a (akan'ye)
+        if ch == "о" and stress_idx != -1 and i != stress_idx:
+            piece = "a"
+        elif ch == "е" and i > 0 and w[i - 1] not in RU_VOWELS and w[i - 1] not in {"ь", "ъ", "-"}:
+            piece = "e" if w[i - 1] in {"ж", "ш", "ц"} else "ye"
+        elif i == n - 1 and ch in devoice:
+            piece = devoice[ch]
+        else:
+            piece = mapping.get(ch, ch)
+
+        if i == stress_idx and piece:
+            piece = piece.upper()
+        out.append(piece)
+        i += 1
+    return "".join(out)
+
+
+def russian_to_korean_pron(ru: str, stress_idx: int = -1) -> str:
+    words = ru.strip().split()
+    if len(words) > 1:
+        return " ".join(russian_to_korean_pron(w, -1) for w in words)
+    w = ru.lower().strip()
+    if not w:
+        return ""
+    if stress_idx < 0:
+        yo = w.find("ё")
+        if yo != -1:
+            stress_idx = yo
+        else:
+            vpos = [i for i, c in enumerate(w) if c in RU_VOWELS]
+            if len(vpos) == 1:
+                stress_idx = vpos[0]
+
     CONS_INITIAL = {
         "б": "ㅂ", "в": "ㅂ", "г": "ㄱ", "д": "ㄷ", "ж": "ㅈ", "з": "ㅈ",
         "к": "ㄲ", "л": "ㄹ", "м": "ㅁ", "н": "ㄴ", "п": "ㅃ", "р": "ㄹ",
         "с": "ㅅ", "т": "ㄸ", "ф": "ㅍ", "х": "ㅎ", "ц": "ㅉ", "ч": "ㅊ",
         "ш": "ㅅ", "щ": "ㅅ",
     }
-    VOWEL_SOLO = {
-        "а": "아", "е": "예", "ё": "요", "и": "이", "о": "오",
-        "у": "우", "ы": "으이", "э": "에", "ю": "유", "я": "야",
-    }
-    VOWEL_JUNG = {
-        "а": 0,   # ㅏ
-        "е": 5,   # ㅔ
-        "ё": 12,  # ㅛ
-        "и": 20,  # ㅣ
-        "о": 8,   # ㅗ
-        "у": 13,  # ㅜ
-        "ы": 18,  # ㅡ
-        "э": 5,   # ㅔ
-        "ю": 17,  # ㅠ
-        "я": 2,   # ㅑ
-    }
-    CHOSEONG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
-    CHOSEONG_IDX = {c: i for i, c in enumerate(CHOSEONG_LIST)}
-
-    def compose(cho: str, jung_idx: int, jong_idx: int = 0) -> str:
-        return chr(0xAC00 + CHOSEONG_IDX[cho] * 588 + jung_idx * 28 + jong_idx)
-
-    CONS_SOLO_FINAL = {
-        "б": "쁘", "в": "프", "г": "끄", "д": "뜨", "ж": "쉬", "з": "스",
-        "й": "이", "к": "끄", "л": "ㄹ", "м": "ㅁ", "н": "ㄴ", "п": "쁘",
-        "р": "르", "с": "스", "т": "뜨", "ф": "프", "х": "흐", "ц": "쯔",
-        "ч": "치", "ш": "쉬", "щ": "쉬",
-    }
-    CONS_SOLO_MID = {
-        "б": "브", "в": "브", "г": "그", "д": "드", "ж": "즈", "з": "즈",
-        "й": "이", "к": "끄", "л": "ㄹ", "м": "ㅁ", "н": "ㄴ", "п": "쁘",
-        "р": "르", "с": "스", "т": "뜨", "ф": "프", "х": "흐", "ц": "쯔",
-        "ч": "치", "ш": "쉬", "щ": "쉬",
-    }
+    VOWEL_SOLO = {"а": "아", "е": "예", "ё": "요", "и": "이", "о": "오", "у": "우", "ы": "으이", "э": "에", "ю": "유", "я": "야"}
+    VOWEL_JUNG = {"а": 0, "е": 5, "ё": 12, "и": 20, "о": 8, "у": 13, "ы": 18, "э": 5, "ю": 17, "я": 2}
+    CHOSEONG_IDX = {c: i for i, c in enumerate("ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ")}
+    compose = lambda cho, jung: chr(0xAC00 + CHOSEONG_IDX[cho] * 588 + jung * 28)
+    SOLO_FINAL = {"б": "쁘", "в": "프", "г": "끄", "д": "뜨", "ж": "쉬", "з": "스", "й": "이", "к": "끄", "л": "르", "м": "므", "н": "느", "п": "쁘", "р": "르", "с": "스", "т": "뜨", "ф": "프", "х": "흐", "ц": "쯔", "ч": "치", "ш": "쉬", "щ": "쉬"}
+    SOLO_MID = {"б": "브", "в": "브", "г": "그", "д": "드", "ж": "즈", "з": "즈", "й": "이", "к": "끄", "л": "르", "м": "므", "н": "느", "п": "쁘", "р": "르", "с": "스", "т": "뜨", "ф": "프", "х": "흐", "ц": "쯔", "ч": "치", "ш": "쉬", "щ": "쉬"}
     JONG_MAP = {"ㄴ": 4, "ㄹ": 8, "ㅁ": 16}
 
     out: list[str] = []
@@ -166,301 +269,343 @@ def russian_to_korean_pron(ru: str, stress_idx: int = -1) -> str:
         if ch in {"-", "ъ", "ь"}:
             i += 1
             continue
-
-        if ch in VOWELS:
-            v = ch
-            if v == "о" and stress_idx != -1 and i != stress_idx:
-                v = "а"
+        if ch in RU_VOWELS:
+            v = "а" if (ch == "о" and stress_idx != -1 and i != stress_idx) else ch
             out.append(VOWEL_SOLO[v])
             i += 1
             continue
-
         if ch == "й":
             out.append("이")
             i += 1
             continue
-
-        # Consonant followed by vowel
-        if ch in CONS_INITIAL and i + 1 < n and w[i + 1] in VOWELS:
-            v = w[i + 1]
+        if ch in CONS_INITIAL and i + 1 < n and w[i + 1] in RU_VOWELS:
             v_idx = i + 1
-            if v == "о" and stress_idx != -1 and v_idx != stress_idx:
-                v = "а"
-            cho = CONS_INITIAL[ch]
+            v = "а" if (w[v_idx] == "о" and stress_idx != -1 and v_idx != stress_idx) else w[v_idx]
             if ch in {"ш", "щ"} and v == "и":
                 out.append("쉬")
-            elif ch in {"ж", "ш"} and v == "е":
-                out.append(compose(cho, 5))
             else:
-                out.append(compose(cho, VOWEL_JUNG[v]))
+                out.append(compose(CONS_INITIAL[ch], VOWEL_JUNG[v]))
             i += 2
             continue
-
-        # Standalone consonant (coda or cluster)
         is_end = i == n - 1 or (i == n - 2 and w[i + 1] in {"ь", "ъ"})
-        # Attach н/л/м as Hangul batchim to preceding open syllable when clean
         if ch in {"н", "л", "м"} and out:
             prev = out[-1]
             code = ord(prev[-1])
             if 0xAC00 <= code <= 0xD7A3 and (code - 0xAC00) % 28 == 0:
-                jong = JONG_MAP[CONS_INITIAL[ch]]
-                out[-1] = prev[:-1] + chr(code + jong)
+                out[-1] = prev[:-1] + chr(code + JONG_MAP[CONS_INITIAL[ch]])
                 i += 1
                 continue
-
-        solo_map = CONS_SOLO_FINAL if is_end else CONS_SOLO_MID
-        sym = solo_map.get(ch, "")
-        if sym in {"ㄹ", "ㅁ", "ㄴ"}:
-            sym = {"ㄹ": "르", "ㅁ": "므", "ㄴ": "느"}[sym]
+        sym = (SOLO_FINAL if is_end else SOLO_MID).get(ch, "")
         if sym:
             out.append(sym)
         i += 1
-
     return "".join(out)
 
 
-def load_tsv_file(path: Path) -> list[dict[str, Any]]:
+# ------------------------------------------------------------------
+# Loaders
+# ------------------------------------------------------------------
+def load_ru_sources(sources_dir: Path, extra_tsvs: list[Path]) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f, delimiter="\t")
-        for line_no, raw in enumerate(reader, start=2):
-            if not raw:
-                continue
-            ru = (raw.get("ru") or "").strip()
-            if not ru or ru.startswith("#"):
-                continue
-            if LATIN_RE.search(ru):
-                raise ValueError(f"{path.name}:{line_no} contains Latin character in Russian word: {ru!r}")
+    files = sorted(sources_dir.glob("*.tsv")) if sources_dir.exists() else []
+    files.extend(extra_tsvs)
+    cfg = TARGET_CONFIGS["ru"]
+    allowed = cfg["alphabet"] | cfg["extra_word_chars"]
 
-            lower = ru.lower()
-            bad = [c for c in lower if c not in ALLOWED_WORD_CHARS]
-            if bad:
-                raise ValueError(f"{path.name}:{line_no} invalid char {bad!r} in word {ru!r}")
+    for path in files:
+        with path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for line_no, raw in enumerate(reader, start=2):
+                if not raw:
+                    continue
+                ru = (raw.get("ru") or "").strip()
+                if not ru or ru.startswith("#"):
+                    continue
+                if LATIN_RE.search(ru):
+                    raise ValueError(f"{path.name}:{line_no} Latin char in Russian word: {ru!r}")
+                bad = [c for c in ru.lower() if c not in allowed]
+                if bad:
+                    raise ValueError(f"{path.name}:{line_no} invalid char {bad!r} in {ru!r}")
 
-            stress_raw = (raw.get("stress") or "").strip()
-            stress, stress_idx = validate_stress(ru, stress_raw)
-            ko = (raw.get("ko") or "").strip()
-            if not ko:
-                raise ValueError(f"{path.name}:{line_no} missing Korean meaning for {ru!r}")
+                stress, stress_idx = validate_stress(ru, raw.get("stress") or "", "ru")
+                ko = (raw.get("ko") or "").strip()
+                if not ko:
+                    raise ValueError(f"{path.name}:{line_no} missing ko for {ru!r}")
+                pron_ko = (raw.get("pron") or "").strip() or russian_to_korean_pron(ru, stress_idx)
+                pos = POS_NORMALIZE.get((raw.get("pos") or "noun").strip(), "noun")
+                level = (raw.get("level") or "A1").strip().upper()
+                if level not in {"A1", "A2", "B1", "B2"}:
+                    level = "A2"
+                tags = [t.strip() for t in (raw.get("tags") or "").split(",") if t.strip()]
 
-            pron = (raw.get("pron") or "").strip()
-            if not pron:
-                pron = russian_to_korean_pron(ru, stress_idx)
-
-            pos = (raw.get("pos") or "명사").strip()
-            level = (raw.get("level") or "A1").strip().upper()
-            if level not in {"A1", "A2", "B1", "B2"}:
-                level = "A2"
-
-            raw_tags = (raw.get("tags") or "").strip()
-            tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
-
-            rows.append(
-                {
-                    "ru": ru,
+                rows.append({
+                    "word": ru,
                     "stress": stress,
                     "stressIdx": stress_idx,
-                    "ko": ko,
-                    "pron": pron,
                     "pos": pos,
                     "level": level,
                     "tags": tags,
-                    "stage": compute_min_stage(ru),
-                }
-            )
+                    "stage": compute_min_stage(ru, "ru"),
+                    "mean_ko": ko,
+                    "pron_ko": pron_ko,
+                })
     return rows
 
 
-def load_sentences_tsv(path: Path) -> list[dict[str, Any]]:
+def load_key_value_tsv(path: Path, key_col: str, val_col: str, val2_col: str | None = None) -> dict[str, tuple[str, str]]:
+    out: dict[str, tuple[str, str]] = {}
+    if not path.exists():
+        return out
+    with path.open("r", encoding="utf-8") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        for raw in reader:
+            if not raw:
+                continue
+            k = (raw.get(key_col) or "").strip().lower()
+            if not k or k.startswith("#"):
+                continue
+            v1 = (raw.get(val_col) or "").strip()
+            v2 = (raw.get(val2_col) or "").strip() if val2_col else ""
+            if v1:
+                out[k] = (v1, v2)
+    return out
+
+
+def load_multilang_tsv(path: Path, lang: str) -> list[dict[str, Any]]:
+    """Load unified multilingual TSV (word, stress, ko, pron_ko, en, pron_en, ru, pos, level, tags)."""
     if not path.exists():
         return []
+    cfg = TARGET_CONFIGS[lang]
+    allowed = cfg["alphabet"] | cfg["extra_word_chars"]
     rows: list[dict[str, Any]] = []
     with path.open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f, delimiter="\t")
         for line_no, raw in enumerate(reader, start=2):
             if not raw:
                 continue
-            ru = (raw.get("ru") or "").strip()
-            if not ru or ru.startswith("#"):
+            word = (raw.get("word") or "").strip()
+            if not word or word.startswith("#"):
                 continue
-            if LATIN_RE.search(ru):
-                raise ValueError(f"{path.name}:{line_no} contains Latin char in sentence: {ru!r}")
-            bad = [c for c in ru.lower() if c not in ALLOWED_SENTENCE_CHARS]
+            if LATIN_RE.search(word):
+                raise ValueError(f"{path.name}:{line_no} Latin char in {lang} word: {word!r}")
+            bad = [c for c in word.lower() if c not in allowed]
             if bad:
-                raise ValueError(f"{path.name}:{line_no} invalid char {bad!r} in sentence {ru!r}")
-            ko = (raw.get("ko") or "").strip()
-            pron = (raw.get("pron") or "").strip() or russian_to_korean_pron(ru)
-            rows.append({"ru": ru, "ko": ko, "pron": pron})
+                raise ValueError(f"{path.name}:{line_no} invalid char {bad!r} in {word!r}")
+
+            stress, stress_idx = validate_stress(word, raw.get("stress") or "", lang)
+            pos = POS_NORMALIZE.get((raw.get("pos") or "noun").strip(), "noun")
+            level = (raw.get("level") or "A1").strip().upper()
+            tags = [t.strip() for t in (raw.get("tags") or "").split(",") if t.strip()]
+
+            rows.append({
+                "word": word,
+                "stress": stress,
+                "stressIdx": stress_idx,
+                "pos": pos,
+                "level": level,
+                "tags": tags,
+                "stage": compute_min_stage(word, lang),
+                "mean_ko": (raw.get("ko") or "").strip(),
+                "pron_ko": (raw.get("pron_ko") or "").strip(),
+                "mean_en": (raw.get("en") or "").strip(),
+                "pron_en": (raw.get("pron_en") or "").strip(),
+                "mean_ru": (raw.get("ru") or "").strip(),
+                "pron_ru": (raw.get("pron_ru") or "").strip(),
+            })
     return rows
 
 
-def load_kaikki_jsonl(
-    path: Path,
-    limit: int = 500,
-    only_stages: set[int] | None = None,
-) -> list[dict[str, Any]]:
-    """
-    Optional open-corpus ingestion for kaikki.org Russian Wiktionary JSONL dumps.
-    Extracts canonical stressed forms, POS, and English/Korean glosses.
-    """
-    pos_map = {
-        "noun": "명사",
-        "verb": "동사",
-        "adj": "형용사",
-        "adv": "부사",
-        "pron": "대명사",
-        "num": "수사",
-        "prep": "전치사",
-        "conj": "접속사",
-        "intj": "표현",
-    }
-    rows: list[dict[str, Any]] = []
-    seen: set[str] = set()
+def load_sentences(path: Path, lang: str, en_map: dict[str, tuple[str, str]] | None = None) -> dict[str, list[dict[str, str]]]:
+    res: dict[str, list[dict[str, str]]] = {"ko": [], "en": [], "ru": []}
+    if not path.exists():
+        return res
+    cfg = TARGET_CONFIGS[lang]
+    allowed = cfg["alphabet"] | cfg["extra_sent_chars"] | set("0123456789")
     with path.open("r", encoding="utf-8") as f:
-        for line in f:
-            if len(rows) >= limit:
-                break
-            line = line.strip()
-            if not line:
+        reader = csv.DictReader(f, delimiter="\t")
+        for line_no, raw in enumerate(reader, start=2):
+            if not raw:
                 continue
-            try:
-                obj = json.loads(line)
-            except json.JSONDecodeError:
+            raw_word = (raw.get("word") or raw.get("ru") or "").strip()
+            if not raw_word or raw_word.startswith("#"):
                 continue
-            word = (obj.get("word") or "").strip().lower()
-            if not word or len(word) < 2 or len(word) > 16:
-                continue
-            if word in seen or any(c not in ALL_CYRILLIC_LOWER for c in word):
-                continue
+            stress = (raw.get("stress") or raw_word).strip()
+            plain = strip_diacritics(raw_word, lang)
+            bad = [c for c in plain.lower() if c not in allowed]
+            if bad:
+                raise ValueError(f"{path.name}:{line_no} invalid char {bad!r} in sentence {plain!r}")
 
-            stage = compute_min_stage(word)
-            if only_stages and stage not in only_stages:
-                continue
+            ko = (raw.get("ko") or "").strip()
+            pron_ko = (raw.get("pron_ko") or raw.get("pron") or "").strip()
+            en = (raw.get("en") or "").strip()
+            pron_en = (raw.get("pron_en") or "").strip()
+            ru_tr = (raw.get("ru_tr") or "").strip()
 
-            # Find stressed canonical form if present
-            stress = word
-            for form in obj.get("forms") or []:
-                if "canonical" in (form.get("tags") or []):
-                    cand = (form.get("form") or "").strip().lower()
-                    if cand.replace(COMBINING_ACUTE, "") == word:
-                        stress = cand
-                        break
+            if lang == "ru" and en_map:
+                hit = en_map.get(plain.lower())
+                if hit:
+                    en = en or hit[0]
+                    pron_en = pron_en or hit[1]
+                if not pron_en:
+                    pron_en = russian_to_latin_pron(plain)
 
-            # Extract first short gloss
-            gloss = ""
-            for sense in obj.get("senses") or []:
-                glosses = sense.get("glosses") or []
-                if glosses:
-                    gloss = glosses[0].strip()
-                    break
-            if not gloss:
-                continue
+            res["ko"].append({"word": plain, "stress": stress, "mean": ko, "pron": pron_ko})
+            res["en"].append({"word": plain, "stress": stress, "mean": en or ko, "pron": pron_en})
+            res["ru"].append({"word": plain, "stress": stress, "mean": ru_tr if lang != "ru" else "", "pron": ""})
+    return res
 
-            stress, stress_idx = validate_stress(word, stress)
-            pos = pos_map.get(obj.get("pos", ""), "명사")
-            seen.add(word)
-            rows.append(
-                {
-                    "ru": word,
-                    "stress": stress,
-                    "stressIdx": stress_idx,
-                    "ko": gloss[:60],
-                    "pron": russian_to_korean_pron(word, stress_idx),
-                    "pos": pos,
-                    "level": "B1",
-                    "tags": ["corpus"],
-                    "stage": stage,
-                }
-            )
-    return rows
+
+def dedupe_and_sort(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    level_rank = {"A1": 0, "A2": 1, "B1": 2, "B2": 3}
+    deduped: list[dict[str, Any]] = []
+    by_word: dict[str, dict[str, Any]] = {}
+    for entry in rows:
+        key = entry["word"].lower()
+        if key in by_word:
+            ex = by_word[key]
+            for tag in entry["tags"]:
+                if tag not in ex["tags"]:
+                    ex["tags"].append(tag)
+            if level_rank.get(entry["level"], 9) < level_rank.get(ex["level"], 9):
+                ex["level"] = entry["level"]
+            if ex["stressIdx"] == -1 and entry["stressIdx"] != -1:
+                ex["stress"] = entry["stress"]
+                ex["stressIdx"] = entry["stressIdx"]
+            continue
+        by_word[key] = entry
+        deduped.append(entry)
+
+    deduped.sort(key=lambda x: level_rank.get(x["level"], 9))
+    for i, entry in enumerate(deduped, start=1):
+        entry["freq"] = i
+    return deduped
+
+
+def write_target_bundle(
+    out_dir: Path,
+    lang: str,
+    entries: list[dict[str, Any]],
+    sentences_by_ui: dict[str, list[dict[str, str]]],
+    check_strict: bool,
+) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    core = [
+        {
+            "word": e["word"],
+            "stress": e["stress"],
+            "pos": e["pos"],
+            "level": e["level"],
+            "tags": e["tags"],
+            "stage": e["stage"],
+            "freq": e["freq"],
+        }
+        for e in entries
+    ]
+    core_js = (
+        f"// Auto-generated by scripts/build_words.py ({lang} core)\n"
+        "window.TARGET_WORD_CORES = window.TARGET_WORD_CORES || {};\n"
+        f"window.TARGET_WORD_CORES['{lang}'] = {json.dumps(core, ensure_ascii=False, separators=(',', ':'))};\n"
+    )
+    (out_dir / "words.js").write_text(core_js, encoding="utf-8")
+
+    missing_en = []
+    missing_ko = []
+    for ui in ("ko", "en", "ru"):
+        meanings: dict[str, str] = {}
+        prons: dict[str, str] = {}
+        for e in entries:
+            k = e["word"].lower()
+            if ui == "ko":
+                m = e.get("mean_ko", "")
+                p = e.get("pron_ko", "")
+                if not m:
+                    missing_ko.append(e["word"])
+                meanings[k] = m
+                prons[k] = p
+            elif ui == "en":
+                m = e.get("mean_en", "")
+                p = e.get("pron_en", "")
+                if not m:
+                    missing_en.append(e["word"])
+                meanings[k] = m or e.get("mean_ko", "")
+                prons[k] = p
+            else:
+                # Russian UI: for Russian target = immersion (no translation crutch); for uk/el = Russian translation
+                meanings[k] = "" if lang == "ru" else (e.get("mean_ru", "") or e.get("mean_en", ""))
+                prons[k] = "" if lang == "ru" else e.get("pron_ru", "")
+
+        loc_payload = {
+            "meanings": meanings,
+            "prons": prons,
+            "sentences": sentences_by_ui.get(ui, []),
+        }
+        loc_js = (
+            f"// Auto-generated by scripts/build_words.py ({lang}:{ui})\n"
+            "window.TARGET_LOCS = window.TARGET_LOCS || {};\n"
+            f"window.TARGET_LOCS['{lang}:{ui}'] = {json.dumps(loc_payload, ensure_ascii=False, separators=(',', ':'))};\n"
+        )
+        (out_dir / f"loc.{ui}.js").write_text(loc_js, encoding="utf-8")
+
+    if check_strict and (missing_ko or missing_en):
+        print(f"ERROR [{lang}]: missing ko={len(missing_ko)} ({missing_ko[:8]}), missing en={len(missing_en)} ({missing_en[:8]})", file=sys.stderr)
+        sys.exit(1)
+
+    st_counts = Counter(e["stage"] for e in entries)
+    print(f"[{lang}] Built {len(entries)} words, {len(sentences_by_ui['ko'])} sentences | stages={dict(sorted(st_counts.items()))} | missing_en={len(missing_en)}")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build Russian ЙЦУКЕН vocabulary data files.")
+    parser = argparse.ArgumentParser(description="Build multi-layout & multi-locale vocabulary bundles.")
     parser.add_argument("--sources-dir", type=Path, default=Path("data/sources"))
-    parser.add_argument("--sentences-tsv", type=Path, default=Path("data/sentences.tsv"))
     parser.add_argument("--add-tsv", type=Path, action="append", default=[])
-    parser.add_argument("--kaikki", type=Path, default=None)
-    parser.add_argument("--kaikki-limit", type=int, default=500)
-    parser.add_argument("--kaikki-stages", type=str, default="", help="Comma-separated stages, e.g. 1,2")
-    parser.add_argument("--out-json", type=Path, default=Path("data/words.json"))
-    parser.add_argument("--out-js", type=Path, default=Path("data/words.js"))
+    parser.add_argument("--check", action="store_true", help="Fail if any word is missing ko or en translation")
     args = parser.parse_args()
 
-    all_raw: list[dict[str, Any]] = []
-    if args.sources_dir.exists():
-        for tsv in sorted(args.sources_dir.glob("*.tsv")):
-            all_raw.extend(load_tsv_file(tsv))
+    # 1. Russian (ru)
+    ru_rows = dedupe_and_sort(load_ru_sources(args.sources_dir, args.add_tsv))
+    ru_en_map = load_key_value_tsv(Path("data/locales_src/ru_en.tsv"), "ru", "en", "pron_en")
+    for e in ru_rows:
+        hit = ru_en_map.get(e["word"].lower())
+        if hit:
+            e["mean_en"] = hit[0]
+            e["pron_en"] = hit[1] or russian_to_latin_pron(e["word"], e["stressIdx"])
+        else:
+            e["mean_en"] = ""
+            e["pron_en"] = russian_to_latin_pron(e["word"], e["stressIdx"])
 
-    for extra in args.add_tsv:
-        all_raw.extend(load_tsv_file(extra))
+    ru_sent_en_map = load_key_value_tsv(Path("data/locales_src/ru_sentences_en.tsv"), "ru", "en", "pron_en")
+    ru_sents = load_sentences(Path("data/sentences.tsv"), "ru", ru_sent_en_map)
+    write_target_bundle(Path("data/ru"), "ru", ru_rows, ru_sents, args.check)
 
-    if args.kaikki:
-        stage_filter = {int(s) for s in args.kaikki_stages.split(",") if s.strip()} if args.kaikki_stages else None
-        all_raw.extend(load_kaikki_jsonl(args.kaikki, limit=args.kaikki_limit, only_stages=stage_filter))
-
-    # Deduplicate by lowercase ru while merging tags
-    deduped: list[dict[str, Any]] = []
-    by_ru: dict[str, dict[str, Any]] = {}
-    level_rank = {"A1": 0, "A2": 1, "B1": 2, "B2": 3}
-
-    for entry in all_raw:
-        key = entry["ru"].lower()
-        if key in by_ru:
-            existing = by_ru[key]
-            for tag in entry["tags"]:
-                if tag not in existing["tags"]:
-                    existing["tags"].append(tag)
-            if level_rank[entry["level"]] < level_rank[existing["level"]]:
-                existing["level"] = entry["level"]
-            if existing["stressIdx"] == -1 and entry["stressIdx"] != -1:
-                existing["stress"] = entry["stress"]
-                existing["stressIdx"] = entry["stressIdx"]
-            continue
-        by_ru[key] = entry
-        deduped.append(entry)
-
-    # Sort primarily by CEFR level (A1 -> A2 -> B1), preserving curated priority order inside each level
-    deduped.sort(key=lambda x: level_rank.get(x["level"], 9))
-    for idx, entry in enumerate(deduped, start=1):
-        entry["freq"] = idx
-
-    sentences = load_sentences_tsv(args.sentences_tsv)
-
-    # Write JSON & browser JS bundle
-    args.out_json.parent.mkdir(parents=True, exist_ok=True)
-    payload = {
-        "meta": {
-            "totalWords": len(deduped),
-            "totalSentences": len(sentences),
-        },
-        "words": deduped,
-        "sentences": sentences,
+    # Maintain consolidated data/words.json for tooling
+    json_payload = {
+        "meta": {"totalWords": len(ru_rows), "totalSentences": len(ru_sents["ko"])},
+        "words": [
+            {
+                "ru": e["word"], "stress": e["stress"], "ko": e["mean_ko"], "en": e["mean_en"],
+                "pron_ko": e["pron_ko"], "pron_en": e["pron_en"],
+                "pos": e["pos"], "level": e["level"], "tags": e["tags"], "stage": e["stage"], "freq": e["freq"],
+            }
+            for e in ru_rows
+        ],
+        "sentences": ru_sents["ko"],
     }
-    args.out_json.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    Path("data/words.json").write_text(json.dumps(json_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    js_content = (
-        "// Auto-generated by scripts/build_words.py — do not edit by hand.\n"
-        f"window.RUSSIAN_WORD_BANK = {json.dumps(deduped, ensure_ascii=False, separators=(',', ':'))};\n"
-        f"window.RUSSIAN_SENTENCES = {json.dumps(sentences, ensure_ascii=False, separators=(',', ':'))};\n"
-    )
-    args.out_js.write_text(js_content, encoding="utf-8")
+    # 2. Ukrainian (uk)
+    uk_tsv = args.sources_dir / "uk" / "words.tsv"
+    if uk_tsv.exists():
+        uk_rows = dedupe_and_sort(load_multilang_tsv(uk_tsv, "uk"))
+        uk_sents = load_sentences(args.sources_dir / "uk" / "sentences.tsv", "uk")
+        write_target_bundle(Path("data/uk"), "uk", uk_rows, uk_sents, args.check)
 
-    # Summary stats
-    stage_counts = Counter(w["stage"] for w in deduped)
-    level_counts = Counter(w["level"] for w in deduped)
-    pos_counts = Counter(w["pos"] for w in deduped)
-    tag_counts = Counter(t for w in deduped for t in w["tags"])
+    # 3. Modern Greek (el)
+    el_tsv = args.sources_dir / "el" / "words.tsv"
+    if el_tsv.exists():
+        el_rows = dedupe_and_sort(load_multilang_tsv(el_tsv, "el"))
+        el_sents = load_sentences(args.sources_dir / "el" / "sentences.tsv", "el")
+        write_target_bundle(Path("data/el"), "el", el_rows, el_sents, args.check)
 
-    print(f"Built {len(deduped)} unique words and {len(sentences)} sentences.")
-    print("  By stage (exact minStage):", dict(sorted(stage_counts.items())))
-    cum = 0
-    for st in range(1, 6):
-        cum += stage_counts[st]
-        print(f"    Stage {st} cumulative available: {cum}")
-    print("  By level:", dict(sorted(level_counts.items())))
-    print("  By POS:", dict(pos_counts.most_common()))
-    print("  By tag:", dict(tag_counts.most_common()))
     return 0
 
 

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ЙЦУКЕН 마스터 — 스티커 없이 외우는 러시아어 QWERTY 타자 훈련</title>
-  <meta name="description" content="물리 QWERTY 키보드에서 스티커 없이 표준 러시아어(ЙЦУКЕН) 배열을 1,600+ 단어, 강세 표기, 발음(TTS), 커스텀 단어장과 함께 익히는 타자 훈련 웹 앱" />
+  <title>ЙЦУКЕН 마스터 — 스티커 없이 외우는 외국어 키보드 타자 훈련</title>
+  <meta name="description" content="물리 QWERTY/QWERTZ/AZERTY 키보드에서 스티커 없이 러시아어(ЙЦУКЕН), 우크라이나어, 그리스어 키보드 배열을 외우는 다국어 타자 훈련 웹 앱" />
   <link rel="icon" href="data:," />
   <style>
     :root {
@@ -86,7 +86,7 @@
 
     /* Page Layout */
     .app-shell {
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       padding: 16px 14px 32px;
       display: flex;
@@ -101,19 +101,30 @@
     /* Header */
     .app-header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 14px;
+      flex-direction: column;
+      gap: 10px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .brand-group { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .header-nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .brand-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
     .brand-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); }
-    .brand-sub { font-size: 12px; color: var(--muted-foreground); display: none; }
-    @media (min-width: 768px) { .brand-sub { display: inline; } }
+    .brand-sub { font-size: 12px; color: var(--muted-foreground); }
 
-    /* Segmented Nav & Toolbar Buttons */
+    /* Segmented Nav & Buttons */
     .seg-bar {
       display: inline-flex;
       align-items: center;
@@ -241,11 +252,7 @@
       color: var(--primary-foreground);
       font-weight: 600;
     }
-    .pill-count {
-      font-size: 11px;
-      opacity: 0.72;
-      margin-left: 4px;
-    }
+    .pill-count { font-size: 11px; opacity: 0.72; margin-left: 4px; }
 
     /* Controls & Selector Strip */
     .practice-header { display: flex; flex-direction: column; gap: 10px; }
@@ -285,6 +292,15 @@
       border-radius: 7px;
       border: 1px solid var(--border);
       background-color: var(--background);
+      color: var(--foreground);
+    }
+    .select-card {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
       color: var(--foreground);
     }
     .text-input {
@@ -364,9 +380,7 @@
       flex-direction: column;
       gap: 14px;
     }
-    @media (min-width: 640px) {
-      .surface-card { padding: 20px 22px; }
-    }
+    @media (min-width: 640px) { .surface-card { padding: 20px 22px; } }
     .typing-card:focus {
       outline: none;
       box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
@@ -380,11 +394,7 @@
       background-color: var(--secondary);
       overflow: hidden;
     }
-    .progress-fill {
-      height: 100%;
-      background-color: var(--primary);
-      transition: width 260ms ease;
-    }
+    .progress-fill { height: 100%; background-color: var(--primary); transition: width 260ms ease; }
 
     /* Word Meta & Prompt */
     .meta-row {
@@ -459,7 +469,7 @@
       color: var(--foreground);
     }
 
-    /* Free Type & Custom Import Textarea */
+    /* Free Type & Import Textareas */
     .free-textarea {
       width: 100%;
       min-height: 112px;
@@ -473,10 +483,8 @@
       resize: vertical;
     }
     .free-textarea::placeholder { color: var(--placeholder); }
-    .free-textarea:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
-    }
+    .free-textarea:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
+
     .import-textarea {
       width: 100%;
       min-height: 140px;
@@ -490,34 +498,13 @@
       resize: vertical;
     }
     .import-textarea::placeholder { color: var(--placeholder); }
-    .import-textarea:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
-    }
+    .import-textarea:focus { outline: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
 
-    /* Custom Deck Manager Layout */
-    .custom-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 768px) {
-      .custom-grid { grid-template-columns: 1.35fr 1fr; align-items: start; }
-    }
-    .preview-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .preview-table th, .preview-table td {
-      text-align: left;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--card-border);
-    }
-    .preview-table th {
-      color: var(--muted-foreground);
-      font-weight: 600;
-    }
+    .custom-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 768px) { .custom-grid { grid-template-columns: 1.35fr 1fr; align-items: start; } }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .preview-table th, .preview-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--card-border); }
+    .preview-table th { color: var(--muted-foreground); font-weight: 600; }
     .deck-item-card {
       display: flex;
       align-items: center;
@@ -529,7 +516,7 @@
       background-color: var(--background);
     }
 
-    /* Keyboard Section & Toolbar */
+    /* Keyboard Section */
     .kb-card {
       background-color: var(--card);
       border: 1px solid var(--border);
@@ -559,12 +546,7 @@
       gap: 6px;
       user-select: none;
     }
-    .kb-row {
-      display: flex;
-      align-items: stretch;
-      gap: 6px;
-      width: 100%;
-    }
+    .kb-row { display: flex; align-items: stretch; gap: 6px; width: 100%; }
     .kb-footer {
       display: flex;
       flex-wrap: wrap;
@@ -580,7 +562,7 @@
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
-    /* Keycap tactile styling */
+    /* Keycap */
     .keycap {
       position: relative;
       display: flex;
@@ -633,14 +615,8 @@
       pointer-events: none;
     }
     @media (min-width: 640px) { .key-ru { font-size: 18px; } }
-    .key-special-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted-foreground);
-      pointer-events: none;
-    }
+    .key-special-label { font-size: 12px; font-weight: 500; color: var(--muted-foreground); pointer-events: none; }
 
-    /* Finger zone subtle tints */
     .kb-zones .fz-lp { background-color: color-mix(in srgb, var(--chart-1) 12%, var(--card)); }
     .kb-zones .fz-lr { background-color: color-mix(in srgb, var(--chart-2) 12%, var(--card)); }
     .kb-zones .fz-lm { background-color: color-mix(in srgb, var(--chart-3) 12%, var(--card)); }
@@ -650,7 +626,6 @@
     .kb-zones .fz-rr { background-color: color-mix(in srgb, var(--chart-2) 12%, var(--card)); }
     .kb-zones .fz-rp { background-color: color-mix(in srgb, var(--chart-1) 12%, var(--card)); }
 
-    /* Heatmap mastery tints */
     .kb-heatmap .hm-mastered {
       background-color: color-mix(in srgb, var(--success) 24%, var(--card)) !important;
       border-color: color-mix(in srgb, var(--success) 55%, var(--border)) !important;
@@ -665,7 +640,6 @@
     }
 
     .keycap.is-locked { opacity: 0.36; }
-
     .keycap.is-target {
       background-color: var(--primary) !important;
       color: var(--primary-foreground) !important;
@@ -679,7 +653,6 @@
       color: color-mix(in srgb, var(--primary-foreground) 85%, transparent) !important;
     }
     .keycap.is-target .home-bump { background-color: var(--primary-foreground) !important; }
-
     .keycap.is-shift-target {
       background-color: color-mix(in srgb, var(--primary) 24%, var(--card)) !important;
       border-color: var(--primary) !important;
@@ -703,8 +676,7 @@
     }
 
     .keycap.hide-qwerty .key-qwerty { opacity: 0; }
-    .keycap.hide-ru .key-ru,
-    .keycap.hide-ru .key-sub { opacity: 0; }
+    .keycap.hide-ru .key-ru, .keycap.hide-ru .key-sub { opacity: 0; }
     .keycap.reveal-hint .key-ru,
     .keycap.reveal-hint .key-qwerty,
     .keycap.reveal-hint .key-sub { opacity: 1 !important; }
@@ -722,41 +694,13 @@
     }
 
     /* Cheat Sheet */
-    .tips-box {
-      background-color: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      font-size: 12px;
-    }
-    .tips-summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--foreground);
-      user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      list-style: none;
-    }
+    .tips-box { background-color: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; font-size: 12px; }
+    .tips-summary { cursor: pointer; font-weight: 600; color: var(--foreground); user-select: none; display: flex; align-items: center; justify-content: space-between; list-style: none; }
     .tips-summary::-webkit-details-marker { display: none; }
-    .tips-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      padding-top: 12px;
-      margin-top: 12px;
-      border-top: 1px solid var(--card-border);
-      color: var(--muted-foreground);
-      line-height: 1.6;
-    }
+    .tips-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--card-border); color: var(--muted-foreground); line-height: 1.6; }
     @media (min-width: 640px) { .tips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .tips-heading { font-weight: 600; color: var(--foreground); margin-bottom: 4px; }
-    .code-key {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: var(--code-foreground);
-      font-weight: 600;
-    }
+    .code-key { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--code-foreground); font-weight: 600; }
 
     /* Modal */
     .modal-backdrop {
@@ -785,67 +729,19 @@
       color: var(--foreground);
       box-shadow: 0 20px 50px color-mix(in srgb, var(--foreground) 14%, transparent);
     }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-    }
-    .stats-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .stats-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .stats-key-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .stats-key-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    }
-    .stat-key-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-      color: var(--foreground);
-    }
-    .stat-key-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted-foreground);
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; }
+    .stats-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .stats-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .stats-key-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .stats-key-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .stat-key-card { border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; color: var(--foreground); }
+    .stat-key-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
     .stat-key-char { font-size: 18px; font-weight: 700; margin: 2px 0; color: var(--foreground); }
     .stat-key-ms { font-size: 12px; color: var(--muted-foreground); }
 
-    @keyframes keyShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-3px); }
-      75% { transform: translateX(3px); }
-    }
-    @keyframes promptShake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
-    }
+    @keyframes keyShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+    @keyframes promptShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     .shake-prompt { animation: promptShake 200ms ease; }
 
     .char-done { color: var(--success); }
@@ -856,11 +752,7 @@
       border-radius: 4px 4px 0 0;
       padding: 0 2px;
     }
-    .char-cur.char-err {
-      background-color: color-mix(in srgb, var(--error) 22%, transparent);
-      border-bottom-color: var(--error);
-      color: var(--error);
-    }
+    .char-cur.char-err { background-color: color-mix(in srgb, var(--error) 22%, transparent); border-bottom-color: var(--error); color: var(--error); }
     .char-todo { color: var(--muted-foreground); }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -872,104 +764,120 @@
 
     <!-- Header -->
     <header class="app-header">
-      <div class="brand-group">
-        <h1 class="brand-title">ЙЦУКЕН 마스터</h1>
-        <span id="brand-sub" class="brand-sub">스티커 없이 외우는 러시아어 QWERTY 타자 훈련</span>
+      <div class="header-top">
+        <div class="brand-group">
+          <h1 id="brand-title" class="brand-title">ЙЦУКЕН 마스터</h1>
+          <span id="brand-sub" class="brand-sub"></span>
+        </div>
+
+        <!-- Target Layout & UI Language Selectors -->
+        <div class="btn-row">
+          <select id="sel-target-layout" aria-label="Target keyboard layout" class="select-card">
+            <option value="ru-jcuken">러시아어 (ЙЦУКЕН)</option>
+            <option value="uk-jcuken">우크라이나어 (ЙЦУКЕН)</option>
+            <option value="el-greek">그리스어 (Ελληνικά)</option>
+          </select>
+          <select id="sel-ui-lang" aria-label="Interface language" class="select-card">
+            <option value="ko">한국어 (KO)</option>
+            <option value="en">English (EN)</option>
+            <option value="ru">Русский (RU)</option>
+          </select>
+        </div>
       </div>
 
-      <!-- Top Navigation Tabs -->
-      <nav aria-label="훈련 모드" class="seg-bar no-scrollbar">
-        <button id="tab-curriculum" data-tab="curriculum" class="tab-btn btn-pill">단계별 훈련</button>
-        <button id="tab-vocab" data-tab="vocab" class="tab-btn btn-pill">테마 단어장</button>
-        <button id="tab-custom" data-tab="custom" class="tab-btn btn-pill">내 단어장</button>
-        <button id="tab-freetype" data-tab="freetype" class="tab-btn btn-pill">자유 입력</button>
-      </nav>
+      <div class="header-nav-row">
+        <!-- Navigation Tabs -->
+        <nav aria-label="Training modes" class="seg-bar no-scrollbar">
+          <button id="tab-curriculum" data-tab="curriculum" data-i18n="tab.curriculum" class="tab-btn btn-pill">단계별 훈련</button>
+          <button id="tab-vocab" data-tab="vocab" data-i18n="tab.vocab" class="tab-btn btn-pill">테마 단어장</button>
+          <button id="tab-custom" data-tab="custom" data-i18n="tab.custom" class="tab-btn btn-pill">내 단어장</button>
+          <button id="tab-freetype" data-tab="freetype" data-i18n="tab.freetype" class="tab-btn btn-pill">자유 입력</button>
+        </nav>
 
-      <!-- Utility Controls -->
-      <div class="btn-row">
-        <button id="btn-sound" type="button" title="타건 효과음 켜기/끄기" class="btn-outline">효과음 ON</button>
-        <button id="btn-input-mode" type="button" title="물리 키 시뮬레이션 vs OS 러시아어 입력기" class="btn-outline">QWERTY 시뮬레이션</button>
-        <button id="btn-stats-modal" type="button" title="키별·단어 숙련도 통계 보기" class="btn-outline">통계</button>
-        <button id="btn-theme" type="button" title="라이트/다크 테마 전환" class="btn-outline" aria-label="테마 전환">다크</button>
+        <!-- Utility Controls -->
+        <div class="btn-row">
+          <button id="btn-sound" type="button" class="btn-outline">효과음 ON</button>
+          <button id="btn-input-mode" type="button" class="btn-outline">물리 키 시뮬레이션</button>
+          <button id="btn-stats-modal" type="button" data-i18n="btn.stats" class="btn-outline">통계</button>
+          <button id="btn-theme" type="button" class="btn-outline" aria-label="Toggle theme">다크</button>
+        </div>
       </div>
     </header>
 
     <!-- Curriculum / Vocab Sub-Selector + Smart Filters + Live KPIs -->
     <section id="practice-header" class="practice-header">
-      <!-- Stage or Deck pills -->
       <div id="selector-strip" class="selector-strip no-scrollbar"></div>
 
-      <!-- Smart Filter & Study Options Bar -->
       <div class="filter-bar">
         <div class="btn-row">
-          <select id="sel-order" aria-label="출제 우선순위" class="select-box" title="단어 출제 우선순위">
-            <option value="unseen">안 쳐본 단어 우선</option>
-            <option value="missed">오타 복습 우선</option>
-            <option value="random">무작위 출제</option>
+          <select id="sel-order" aria-label="Word priority" class="select-box">
+            <option value="unseen" data-i18n="order.unseen">안 쳐본 단어 우선</option>
+            <option value="missed" data-i18n="order.missed">오타 복습 우선</option>
+            <option value="random" data-i18n="order.random">무작위 출제</option>
           </select>
-          <select id="sel-level" aria-label="난이도 필터" class="select-box" title="ТРКИ 난이도/빈도 필터">
-            <option value="all">전체 난이도</option>
-            <option value="top300">핵심 빈출 TOP 300</option>
-            <option value="A1">A1 기초</option>
-            <option value="A2">A2 초급</option>
-            <option value="B1">B1 중급</option>
+          <select id="sel-level" aria-label="Difficulty level" class="select-box">
+            <option value="all" data-i18n="level.all">전체 난이도</option>
+            <option value="top300" data-i18n="level.top300">핵심 빈출 TOP 300</option>
+            <option value="A1" data-i18n="level.A1">A1 기초</option>
+            <option value="A2" data-i18n="level.A2">A2 초급</option>
+            <option value="B1" data-i18n="level.B1">B1 중급</option>
           </select>
-          <select id="sel-pos" aria-label="품사 필터" class="select-box hidden" title="품사 필터">
-            <option value="all">전체 품사</option>
-            <option value="명사">명사</option>
-            <option value="동사">동사</option>
-            <option value="형용사">형용사</option>
-            <option value="부사">부사</option>
-            <option value="기타">대명사·표현·기타</option>
+          <select id="sel-pos" aria-label="Part of speech" class="select-box hidden">
+            <option value="all" data-i18n="pos.all">전체 품사</option>
+            <option value="noun" data-i18n="pos.noun">명사</option>
+            <option value="verb" data-i18n="pos.verb">동사</option>
+            <option value="adj" data-i18n="pos.adj">형용사</option>
+            <option value="adv" data-i18n="pos.adv">부사</option>
+            <option value="other" data-i18n="pos.other">대명사·표현·기타</option>
           </select>
           <span id="pool-size-badge" class="kpi-sub-muted font-mono tabular-nums" style="margin-left:2px;"></span>
         </div>
 
         <div class="btn-row" style="gap:10px;">
-          <label class="inline-check" title="화면에 러시아어 강세(ударение)를 표시합니다 (입력은 일반 알파벳 그대로)">
+          <label id="stress-toggle-wrap" class="inline-check">
             <input id="chk-stress" type="checkbox" checked />
-            <span>강세 표시</span>
+            <span data-i18n="opt.stress">강세 표시</span>
           </label>
           <label id="warmup-toggle-wrap" class="inline-check">
             <input id="chk-warmup" type="checkbox" />
-            <span>자리 리듬 섞기</span>
+            <span data-i18n="opt.warmup">자리 리듬 섞기</span>
           </label>
-          <select id="sel-tts-mode" aria-label="자동 발음 설정" class="select-box">
-            <option value="onComplete">완성 시 자동 발음</option>
-            <option value="onShow">출제 시 자동 발음</option>
-            <option value="off">자동 발음 끄기</option>
+          <select id="sel-tts-mode" aria-label="Auto pronunciation" class="select-box">
+            <option value="onComplete" data-i18n="tts.onComplete">완성 시 자동 발음</option>
+            <option value="onShow" data-i18n="tts.onShow">출제 시 자동 발음</option>
+            <option value="off" data-i18n="tts.off">자동 발음 끄기</option>
           </select>
         </div>
       </div>
 
-      <!-- Stage info + Live KPI strip -->
+      <!-- KPI Strip -->
       <div class="kpi-grid">
         <div class="kpi-card kpi-stage">
           <div class="min-w-0">
-            <div id="stage-title" class="truncate" style="font-size:12px;font-weight:600;color:var(--foreground);">1단계 · 홈로우 핵심</div>
-            <div id="stage-desc" class="truncate" style="font-size:12px;color:var(--muted-foreground);">돌기 키 F(А), J(О) 중심 10키</div>
+            <div id="stage-title" class="truncate" style="font-size:12px;font-weight:600;color:var(--foreground);"></div>
+            <div id="stage-desc" class="truncate" style="font-size:12px;color:var(--muted-foreground);"></div>
           </div>
           <span id="round-counter" class="badge-chip font-mono tabular-nums">1 / 12</span>
         </div>
 
         <div class="kpi-card">
-          <span class="kpi-label">정확도</span>
+          <span class="kpi-label" data-i18n="kpi.accuracy">정확도</span>
           <span id="stat-acc" class="kpi-value font-mono tabular-nums">100%</span>
         </div>
 
         <div class="kpi-card">
-          <span class="kpi-label">속도 / 연속</span>
+          <span class="kpi-label" data-i18n="kpi.speedStreak">속도 / 연속</span>
           <div style="display:flex;align-items:baseline;gap:8px;">
             <span id="stat-wpm" class="kpi-value font-mono tabular-nums">0 WPM</span>
-            <span id="stat-streak" class="kpi-sub-ok font-mono tabular-nums">0연속</span>
+            <span id="stat-streak" class="kpi-sub-ok font-mono tabular-nums">0</span>
           </div>
         </div>
 
         <div class="kpi-card kpi-last">
-          <span class="kpi-label">마스터 키 · 경험 단어</span>
+          <span class="kpi-label" data-i18n="kpi.masteredSeen">마스터 키 · 경험 단어</span>
           <div style="display:flex;align-items:baseline;gap:8px;">
             <span id="stat-mastered" class="kpi-value font-mono tabular-nums">0/33</span>
-            <span id="stat-seen-words" class="kpi-sub-muted font-mono tabular-nums">0단어</span>
+            <span id="stat-seen-words" class="kpi-sub-muted font-mono tabular-nums">0</span>
           </div>
         </div>
       </div>
@@ -982,113 +890,102 @@
           <div id="round-progress" class="progress-fill" style="width: 0%"></div>
         </div>
 
-        <!-- Word meaning + Pronunciation + Meta + TTS -->
         <div id="word-meta-row" class="meta-row">
           <div class="meta-left">
-            <span id="word-meaning" class="word-meaning">물</span>
-            <span id="word-pron" class="badge-chip">[바다]</span>
-            <span id="word-level-pos" class="badge-accent">A1 · 명사</span>
+            <span id="word-meaning" class="word-meaning"></span>
+            <span id="word-pron" class="badge-chip"></span>
+            <span id="word-level-pos" class="badge-accent"></span>
             <span id="word-status-tag" class="word-tag"></span>
           </div>
 
           <div class="btn-row">
             <button id="btn-speak" type="button" class="btn-secondary">
               <span aria-hidden="true">🔊</span>
-              <span>발음 듣기</span>
+              <span data-i18n="btn.speak">발음 듣기</span>
               <span style="color:var(--muted-foreground);">(Tab)</span>
             </button>
-            <button id="btn-speak-slow" type="button" title="천천히 발음 듣기 (0.7x)" class="btn-outline-bg">0.7x</button>
-            <button id="btn-skip" type="button" title="다음 단어로 건너뛰기" class="btn-outline-bg">건너뛰기</button>
+            <button id="btn-speak-slow" type="button" class="btn-outline-bg">0.7x</button>
+            <button id="btn-skip" type="button" data-i18n="btn.skip" class="btn-outline-bg">건너뛰기</button>
           </div>
         </div>
 
-        <!-- Primary Target Text Display -->
         <div id="prompt-stage" class="prompt-stage">
           <div id="prompt-chars" class="prompt-chars font-mono" aria-live="polite"></div>
           <div id="feedback-line" class="feedback-line"></div>
         </div>
 
-        <!-- Upcoming Queue -->
         <div id="queue-row" class="queue-row"></div>
 
-        <!-- Round Complete Overlay Panel -->
+        <!-- Round Complete Panel -->
         <div id="round-summary" class="hidden summary-box">
           <div>
-            <div style="font-size:12px;font-weight:600;color:var(--success);">라운드 완료</div>
-            <h2 id="summary-heading" style="font-size:20px;font-weight:700;color:var(--foreground);margin-top:2px;">훌륭합니다!</h2>
+            <div data-i18n="summary.badge" style="font-size:12px;font-weight:600;color:var(--success);">라운드 완료</div>
+            <h2 id="summary-heading" style="font-size:20px;font-weight:700;color:var(--foreground);margin-top:2px;"></h2>
             <p id="summary-sub" style="font-size:12px;color:var(--muted-foreground);margin-top:4px;"></p>
           </div>
           <div class="summary-grid">
             <div class="summary-stat">
-              <div class="kpi-label">정확도</div>
+              <div class="kpi-label" data-i18n="kpi.accuracy">정확도</div>
               <div id="sum-acc" class="kpi-value font-mono tabular-nums" style="margin-top:4px;">0%</div>
             </div>
             <div class="summary-stat">
-              <div class="kpi-label">속도</div>
+              <div class="kpi-label" data-i18n="summary.speed">속도</div>
               <div id="sum-wpm" class="kpi-value font-mono tabular-nums" style="margin-top:4px;">0 WPM</div>
             </div>
             <div class="summary-stat">
-              <div class="kpi-label">최고 연속</div>
+              <div class="kpi-label" data-i18n="summary.bestStreak">최고 연속</div>
               <div id="sum-streak" class="kpi-value font-mono tabular-nums" style="margin-top:4px;">0</div>
             </div>
           </div>
           <div id="summary-weak-wrap">
-            <div style="font-size:12px;color:var(--muted-foreground);">이번 라운드에서 헷갈렸거나 느렸던 키</div>
+            <div data-i18n="summary.weakTitle" style="font-size:12px;color:var(--muted-foreground);"></div>
             <div id="summary-weak-keys" class="weak-chip-row"></div>
           </div>
           <div class="btn-row" style="justify-content:center;padding-top:4px;">
-            <button id="btn-next-round" type="button" class="btn-primary">새 라운드 계속 (Enter)</button>
-            <button id="btn-drill-weak" type="button" class="btn-secondary">취약 키 집중 훈련</button>
-            <button id="btn-next-stage" type="button" class="btn-outline">다음 단계로 이동</button>
+            <button id="btn-next-round" type="button" data-i18n="summary.nextRound" class="btn-primary"></button>
+            <button id="btn-drill-weak" type="button" data-i18n="summary.drillWeak" class="btn-secondary"></button>
+            <button id="btn-next-stage" type="button" data-i18n="summary.nextStage" class="btn-outline"></button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Custom Vocabulary Manager & Importer View -->
+    <!-- Custom Vocabulary Importer View -->
     <section id="custom-view" class="hidden">
       <div class="custom-grid">
-        <!-- Left: Importer -->
         <div class="surface-card">
-          <div class="meta-row">
-            <div>
-              <h2 style="font-size:15px;font-weight:700;color:var(--foreground);">내 단어장 가져오기 (CSV · TSV · Anki)</h2>
-              <p style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">교재 단어장이나 Anki 내보내기(<code class="code-key">.txt</code>/<code class="code-key">.tsv</code>/<code class="code-key">.csv</code>)를 붙여넣거나 파일로 불러오세요. 한글 발음은 생략해도 자동 생성됩니다.</p>
-            </div>
+          <div>
+            <h2 data-i18n="custom.title" style="font-size:15px;font-weight:700;color:var(--foreground);"></h2>
+            <p id="custom-desc" style="font-size:12px;color:var(--muted-foreground);margin-top:2px;"></p>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="custom-deck-name" type="text" placeholder="단어장 이름 (예: 토르플 1과, 내 Anki 복습)" class="text-input" />
+              <input id="custom-deck-name" type="text" class="text-input" />
               <label class="btn-secondary" style="cursor:pointer;flex-shrink:0;">
-                <span>파일 열기</span>
+                <span data-i18n="custom.openFile">파일 열기</span>
                 <input id="custom-file-input" type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" class="hidden" />
               </label>
             </div>
 
-            <textarea
-              id="custom-raw-input"
-              class="import-textarea font-mono"
-              placeholder="한 줄에 한 단어씩 입력하거나 붙여넣으세요:&#10;приве́т	안녕	쁘리베뜨&#10;спасибо, 감사합니다&#10;клавиату́ра - 키보드&#10;молоко́	우유"
-            ></textarea>
+            <textarea id="custom-raw-input" class="import-textarea font-mono"></textarea>
 
             <div class="meta-row" style="font-size:12px;">
-              <span id="custom-parse-status" style="color:var(--muted-foreground);">지원 구분자: 탭(Anki/엑셀), 쉼표(CSV), 세미콜론(;), 하이픈( - ) · 강세 기호 자동 인식</span>
+              <span id="custom-parse-status" style="color:var(--muted-foreground);"></span>
               <div class="btn-row">
-                <button id="btn-custom-sample" type="button" class="btn-outline-bg">예시 채우기</button>
-                <button id="btn-custom-save" type="button" class="btn-primary" disabled>저장하고 바로 연습</button>
+                <button id="btn-custom-sample" type="button" data-i18n="custom.sampleBtn" class="btn-outline-bg"></button>
+                <button id="btn-custom-save" type="button" data-i18n="custom.saveBtn" class="btn-primary" disabled></button>
               </div>
             </div>
 
-            <!-- Live Parse Preview -->
             <div id="custom-preview-wrap" class="hidden" style="border:1px solid var(--card-border);border-radius:10px;overflow:hidden;">
               <table class="preview-table">
                 <thead>
                   <tr>
-                    <th>러시아어 (강세)</th>
-                    <th>한국어 뜻</th>
-                    <th>발음 가이드</th>
-                    <th>단계</th>
+                    <th data-i18n="custom.colWord"></th>
+                    <th data-i18n="custom.colMean"></th>
+                    <th data-i18n="custom.colPron"></th>
+                    <th data-i18n="custom.colStage"></th>
                   </tr>
                 </thead>
                 <tbody id="custom-preview-body"></tbody>
@@ -1097,119 +994,98 @@
           </div>
         </div>
 
-        <!-- Right: Saved Custom Decks + CLI Pipeline Info -->
         <div class="surface-card">
           <div>
-            <h2 style="font-size:15px;font-weight:700;color:var(--foreground);">저장된 내 단어장</h2>
-            <p style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">브라우저(<code class="code-key">localStorage</code>)에 보관되며, <strong style="color:var(--foreground);">테마 단어장</strong> 탭에서도 바로 선택할 수 있습니다.</p>
+            <h2 id="custom-saved-title" style="font-size:15px;font-weight:700;color:var(--foreground);"></h2>
+            <p data-i18n="custom.savedDesc" style="font-size:12px;color:var(--muted-foreground);margin-top:2px;"></p>
           </div>
 
           <div id="custom-deck-list" style="display:flex;flex-direction:column;gap:8px;"></div>
 
           <div style="padding-top:10px;border-top:1px solid var(--card-border);font-size:12px;color:var(--muted-foreground);line-height:1.6;">
-            <div style="font-weight:600;color:var(--foreground);margin-bottom:4px;">저장소 대량 단어 확장 파이프라인</div>
-            <p>GitHub 저장소의 <code class="code-key">data/sources/*.tsv</code>에 단어를 추가하거나 오픈 Wiktionary(Kaikki) 덤프를 받아 <code class="code-key">python3 scripts/build_words.py</code>를 실행하면 수천 단어로 확장할 수 있습니다.</p>
+            <div data-i18n="custom.pipelineTitle" style="font-weight:600;color:var(--foreground);margin-bottom:4px;"></div>
+            <p data-i18n="custom.pipelineDesc"></p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Free Type View (Digital Sticker Mode) -->
+    <!-- Free Type View -->
     <section id="freetype-view" class="hidden">
       <div class="surface-card">
         <div class="meta-row">
           <div>
-            <h2 style="font-size:14px;font-weight:600;color:var(--foreground);">자유 입력 (디지털 스티커 모드)</h2>
-            <p style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">OS 입력기를 바꾸지 않아도 물리 QWERTY 키보드로 러시아어를 바로 입력하고 복사·발음할 수 있습니다.</p>
+            <h2 data-i18n="free.title" style="font-size:14px;font-weight:600;color:var(--foreground);"></h2>
+            <p data-i18n="free.desc" style="font-size:12px;color:var(--muted-foreground);margin-top:2px;"></p>
           </div>
           <div class="btn-row">
-            <button id="btn-free-speak" type="button" class="btn-secondary">🔊 전체 읽기</button>
-            <button id="btn-free-copy" type="button" class="btn-primary">복사</button>
-            <button id="btn-free-clear" type="button" class="btn-outline-bg">지우기</button>
+            <button id="btn-free-speak" type="button" data-i18n="free.speak" class="btn-secondary"></button>
+            <button id="btn-free-copy" type="button" data-i18n="free.copy" class="btn-primary"></button>
+            <button id="btn-free-clear" type="button" data-i18n="free.clear" class="btn-outline-bg"></button>
           </div>
         </div>
 
-        <textarea
-          id="freetype-input"
-          rows="4"
-          placeholder="여기를 클릭하고 영문 QWERTY 키보드로 타이핑해 보세요 (예: F → а, J → о, R → к)..."
-          class="free-textarea font-mono"
-        ></textarea>
+        <textarea id="freetype-input" rows="4" class="free-textarea font-mono"></textarea>
 
         <div class="meta-row" style="font-size:12px;color:var(--muted-foreground);">
-          <div class="btn-row">
-            <span>빠른 예시:</span>
-            <button type="button" class="free-sample btn-outline-bg" data-text="Привет! Как дела?">Привет!</button>
-            <button type="button" class="free-sample btn-outline-bg" data-text="Спасибо большое!">Спасибо!</button>
-            <button type="button" class="free-sample btn-outline-bg" data-text="Я учу русский язык.">Я учу русский язык.</button>
-          </div>
-          <span id="free-char-count" class="font-mono tabular-nums">0자</span>
+          <div id="free-samples-bar" class="btn-row"></div>
+          <span id="free-char-count" class="font-mono tabular-nums">0</span>
         </div>
       </div>
     </section>
 
-    <!-- Virtual Keyboard Section (Shared across Practice & Free Type) -->
+    <!-- Virtual Keyboard Section -->
     <section id="keyboard-section" class="kb-card">
       <div class="kb-toolbar">
         <div class="btn-row">
-          <span style="font-size:12px;font-weight:500;color:var(--muted-foreground);margin-right:2px;">암기 가림막:</span>
+          <span data-i18n="kb.fadeLabel" style="font-size:12px;font-weight:500;color:var(--muted-foreground);margin-right:2px;"></span>
           <div id="fade-mode-group" class="seg-bar-bg no-scrollbar">
-            <button type="button" data-fade="full" class="fade-btn btn-pill">입문 (둘 다)</button>
-            <button type="button" data-fade="cyrillic" class="fade-btn btn-pill">적응 (키릴만)</button>
-            <button type="button" data-fade="ghost" class="fade-btn btn-pill">고스트 (자동)</button>
-            <button type="button" data-fade="blind" class="fade-btn btn-pill">블라인드</button>
+            <button type="button" data-fade="full" data-i18n="kb.fadeFull" class="fade-btn btn-pill"></button>
+            <button type="button" data-fade="target" data-i18n="kb.fadeTarget" class="fade-btn btn-pill"></button>
+            <button type="button" data-fade="ghost" data-i18n="kb.fadeGhost" class="fade-btn btn-pill"></button>
+            <button type="button" data-fade="blind" data-i18n="kb.fadeBlind" class="fade-btn btn-pill"></button>
           </div>
         </div>
 
         <div class="btn-row" style="gap:10px;">
-          <span id="finger-cue" class="badge-chip">홈 위치: F(А) · J(О)</span>
+          <span id="finger-cue" class="badge-chip"></span>
+          <select id="sel-base-kb" aria-label="Physical base keyboard" class="select-box">
+            <option value="qwerty">QWERTY</option>
+            <option value="qwertz">QWERTZ (DE)</option>
+            <option value="azerty">AZERTY (FR)</option>
+          </select>
           <label class="inline-check">
             <input id="chk-zones" type="checkbox" checked />
-            <span>손가락 색</span>
+            <span data-i18n="kb.zones"></span>
           </label>
           <label class="inline-check">
             <input id="chk-heatmap" type="checkbox" />
-            <span>숙련도 히트맵</span>
+            <span data-i18n="kb.heatmap"></span>
           </label>
         </div>
       </div>
 
       <div class="kb-scroll">
-        <div id="virtual-keyboard" class="kb-grid kb-zones" role="group" aria-label="러시아어 ЙЦУКЕН 가상 키보드"></div>
+        <div id="virtual-keyboard" class="kb-grid kb-zones" role="group" aria-label="Virtual target keyboard"></div>
       </div>
 
       <div class="kb-footer">
-        <div id="key-inspector" class="min-w-0 truncate">
-          키보드에 마우스를 올리면 해당 키의 정확도·반응속도를 확인할 수 있습니다. (클릭 시 입력/발음)
-        </div>
+        <div id="key-inspector" class="min-w-0 truncate"></div>
         <div id="legend-bar" class="legend-bar">
-          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--success) 55%, var(--card));"></span>마스터</span>
-          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--warning) 55%, var(--card));"></span>학습 중</span>
-          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--error) 55%, var(--card));"></span>취약 키</span>
+          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--success) 55%, var(--card));"></span><span data-i18n="kb.legendMastered"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--warning) 55%, var(--card));"></span><span data-i18n="kb.legendLearning"></span></span>
+          <span class="legend-item"><span class="legend-dot" style="background: color-mix(in srgb, var(--error) 55%, var(--card));"></span><span data-i18n="kb.legendWeak"></span></span>
         </div>
       </div>
     </section>
 
-    <!-- Anchor Memory Cheat-Sheet -->
+    <!-- Anchor Cheat-Sheet -->
     <details class="tips-box">
       <summary class="tips-summary">
-        <span>스티커 없이 빨리 외우는 핵심 연상 포인트 &amp; 주의 키</span>
-        <span style="color:var(--muted-foreground);font-weight:400;">펼치기 / 접기</span>
+        <span data-i18n="tips.summary"></span>
+        <span data-i18n="tips.toggle" style="color:var(--muted-foreground);font-weight:400;"></span>
       </summary>
-      <div class="tips-grid">
-        <div>
-          <div class="tips-heading">1. 검지 돌기 기준점 (F · J)</div>
-          <p>키보드 돌기가 있는 <code class="code-key">F = А</code>, <code class="code-key">J = О</code>가 러시아어에서 가장 자주 쓰이는 두 모음입니다. 왼손 홈로우 <strong style="color:var(--foreground);">ФЫВА</strong>, 오른손 <strong style="color:var(--foreground);">ОЛДЖ</strong>를 리듬처럼 먼저 익히세요.</p>
-        </div>
-        <div>
-          <div class="tips-heading">2. 자꾸 헷갈리는 구석 키</div>
-          <p><code class="code-key">` = Ё</code>, <code class="code-key">[ = Х</code>, <code class="code-key">] = Ъ</code>, <code class="code-key">; = Ж</code>, <code class="code-key">' = Э</code>, <code class="code-key">, = Б</code>, <code class="code-key">. = Ю</code>처럼 기호 키 자리에 자음·모음이 들어가 있습니다.</p>
-        </div>
-        <div>
-          <div class="tips-heading">3. 마침표와 쉼표 함정</div>
-          <p>표준 ЙЦУКЕН에서는 슬래시 키(<code class="code-key">/</code>)를 그냥 누르면 <strong style="color:var(--foreground);">마침표(.)</strong>, <code class="code-key">Shift + /</code>를 눌러야 <strong style="color:var(--foreground);">쉼표(,)</strong>가 입력됩니다. 물음표(?)는 <code class="code-key">Shift + 7</code>입니다.</p>
-        </div>
-      </div>
+      <div id="tips-grid" class="tips-grid"></div>
     </details>
   </div>
 
@@ -1218,335 +1094,376 @@
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
       <div class="modal-head">
         <div>
-          <h2 id="stats-modal-title" style="font-size:16px;font-weight:700;color:var(--foreground);">키별·단어 학습 숙련도 현황</h2>
-          <p style="font-size:12px;color:var(--muted-foreground);margin-top:2px;">키 마스터 기준: 6회 이상 입력 · 정확도 90% 이상 · 평균 850ms 이하</p>
+          <h2 id="stats-modal-title" style="font-size:16px;font-weight:700;color:var(--foreground);"></h2>
+          <p data-i18n="stats.sub" style="font-size:12px;color:var(--muted-foreground);margin-top:2px;"></p>
         </div>
-        <button id="btn-close-stats" type="button" class="btn-outline-bg">닫기</button>
+        <button id="btn-close-stats" type="button" data-i18n="btn.close" class="btn-outline-bg"></button>
       </div>
 
       <div id="stats-summary-row" class="stats-summary-grid"></div>
       <div id="stats-key-grid" class="stats-key-grid"></div>
 
       <div class="modal-foot">
-        <span id="tts-voice-info" style="color:var(--muted-foreground);">러시아어 TTS 확인 중...</span>
+        <span id="tts-voice-info" style="color:var(--muted-foreground);"></span>
         <div class="btn-row">
-          <button id="btn-reset-words" type="button" class="btn-outline-bg">단어 기록만 초기화</button>
-          <button id="btn-reset-stats" type="button" class="btn-danger-outline">전체 기록 초기화</button>
+          <button id="btn-reset-words" type="button" data-i18n="stats.resetWords" class="btn-outline-bg"></button>
+          <button id="btn-reset-stats" type="button" data-i18n="stats.resetAll" class="btn-danger-outline"></button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="./data/words.js"></script>
+  <!-- Lightweight static base keyboard legends + default Russian layout & Korean/English loaders -->
+  <script src="./layouts/base_keyboards.js"></script>
   <script>
     (() => {
       'use strict';
 
       // ============================================================
-      // 1. ANSI QWERTY (event.code) <-> Standard Russian ЙЦУКЕН Map
+      // 1. Dynamic Zero-CORS Script Loader (works on https:// & file://)
       // ============================================================
-      const FINGER_NAMES = {
-        lp: '왼손 새끼', lr: '왼손 약지', lm: '왼손 중지', li: '왼손 검지',
-        ri: '오른손 검지', rm: '오른손 중지', rr: '오른손 약지', rp: '오른손 새끼',
-        th: '엄지'
+      const loadedScripts = new Map();
+      function loadScriptOnce(src) {
+        if (loadedScripts.has(src)) return loadedScripts.get(src);
+        const promise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error(`Failed to load ${src}`));
+          document.head.appendChild(s);
+        });
+        loadedScripts.set(src, promise);
+        return promise;
+      }
+
+      const COMBINING_ACUTE = '\u0301';
+      const GREEK_STRIP = {
+        'ά':'α','έ':'ε','ή':'η','ί':'ι','ό':'ο','ύ':'υ','ώ':'ω','ϊ':'ι','ϋ':'υ','ΐ':'ι','ΰ':'υ',
+        'Ά':'Α','Έ':'Ε','Ή':'Η','Ί':'Ι','Ό':'Ο','Ύ':'Υ','Ώ':'Ω','Ϊ':'Ι','Ϋ':'Υ'
+      };
+      const LAYOUT_FILES = {
+        'ru-jcuken': './layouts/ru-jcuken.js',
+        'uk-jcuken': './layouts/uk-jcuken.js',
+        'el-greek': './layouts/el-greek.js'
+      };
+      const BUILTIN_DECK_IDS = [
+        'all', 'greetings', 'verbs', 'adjectives', 'food', 'travel',
+        'people', 'home', 'nature', 'time', 'work', 'society', 'grammar'
+      ];
+
+      // ============================================================
+      // 2. Persistent Storage v3 (with automatic v1/v2 migration!)
+      // ============================================================
+      const STORAGE_V3 = 'jcuken_master_v3';
+      const LEGACY_KEYS = ['jcuken_master_v2', 'jcuken_master_v1'];
+
+      function detectDefaultUiLang() {
+        const nav = (navigator.language || 'ko').toLowerCase();
+        if (nav.startsWith('ko')) return 'ko';
+        if (nav.startsWith('ru')) return 'ru';
+        return 'en';
+      }
+
+      const DEFAULT_PREFS = {
+        uiLang: detectDefaultUiLang(),
+        layoutId: 'ru-jcuken',
+        baseKb: 'qwerty',
+        fadeMode: 'full',      // 'full' | 'target' | 'ghost' | 'blind'
+        sound: true,
+        inputMode: 'code',     // 'code' | 'os'
+        ttsMode: 'onComplete',
+        zones: true,
+        heatmap: false,
+        warmup: false,
+        stress: true,
+        orderMode: 'unseen',
+        levelFilter: 'all',
+        posFilter: 'all',
+        theme: ''
       };
 
-      const KEYBOARD_ROWS = [
-        [
-          { code: 'Backquote', qwerty: '`', ru: 'ё', ruShift: 'Ё', fz: 'lp', isLetter: true },
-          { code: 'Digit1', qwerty: '1', ru: '1', ruShift: '!', fz: 'lp' },
-          { code: 'Digit2', qwerty: '2', ru: '2', ruShift: '"', fz: 'lr' },
-          { code: 'Digit3', qwerty: '3', ru: '3', ruShift: '№', fz: 'lm' },
-          { code: 'Digit4', qwerty: '4', ru: '4', ruShift: ';', fz: 'li' },
-          { code: 'Digit5', qwerty: '5', ru: '5', ruShift: '%', fz: 'li' },
-          { code: 'Digit6', qwerty: '6', ru: '6', ruShift: ':', fz: 'ri' },
-          { code: 'Digit7', qwerty: '7', ru: '7', ruShift: '?', fz: 'ri' },
-          { code: 'Digit8', qwerty: '8', ru: '8', ruShift: '*', fz: 'rm' },
-          { code: 'Digit9', qwerty: '9', ru: '9', ruShift: '(', fz: 'rr' },
-          { code: 'Digit0', qwerty: '0', ru: '0', ruShift: ')', fz: 'rp' },
-          { code: 'Minus', qwerty: '-', ru: '-', ruShift: '_', fz: 'rp' },
-          { code: 'Equal', qwerty: '=', ru: '=', ruShift: '+', fz: 'rp' },
-          { code: 'Backspace', qwerty: '⌫', ru: '⌫', ruShift: '⌫', fz: 'rp', w: 1.7, special: true }
-        ],
-        [
-          { code: 'Tab', qwerty: 'Tab', ru: '🔊', ruShift: '🔊', fz: 'lp', w: 1.4, special: true },
-          { code: 'KeyQ', qwerty: 'Q', ru: 'й', ruShift: 'Й', fz: 'lp', isLetter: true },
-          { code: 'KeyW', qwerty: 'W', ru: 'ц', ruShift: 'Ц', fz: 'lr', isLetter: true },
-          { code: 'KeyE', qwerty: 'E', ru: 'у', ruShift: 'У', fz: 'lm', isLetter: true },
-          { code: 'KeyR', qwerty: 'R', ru: 'к', ruShift: 'К', fz: 'li', isLetter: true },
-          { code: 'KeyT', qwerty: 'T', ru: 'е', ruShift: 'Е', fz: 'li', isLetter: true },
-          { code: 'KeyY', qwerty: 'Y', ru: 'н', ruShift: 'Н', fz: 'ri', isLetter: true },
-          { code: 'KeyU', qwerty: 'U', ru: 'г', ruShift: 'Г', fz: 'ri', isLetter: true },
-          { code: 'KeyI', qwerty: 'I', ru: 'ш', ruShift: 'Ш', fz: 'rm', isLetter: true },
-          { code: 'KeyO', qwerty: 'O', ru: 'щ', ruShift: 'Щ', fz: 'rr', isLetter: true },
-          { code: 'KeyP', qwerty: 'P', ru: 'з', ruShift: 'З', fz: 'rp', isLetter: true },
-          { code: 'BracketLeft', qwerty: '[', ru: 'х', ruShift: 'Х', fz: 'rp', isLetter: true },
-          { code: 'BracketRight', qwerty: ']', ru: 'ъ', ruShift: 'Ъ', fz: 'rp', isLetter: true },
-          { code: 'Backslash', qwerty: '\\', ru: '\\', ruShift: '/', fz: 'rp', w: 1.3, special: true }
-        ],
-        [
-          { code: 'CapsLock', qwerty: 'Caps', ru: 'Caps', ruShift: 'Caps', fz: 'lp', w: 1.7, special: true },
-          { code: 'KeyA', qwerty: 'A', ru: 'ф', ruShift: 'Ф', fz: 'lp', isLetter: true },
-          { code: 'KeyS', qwerty: 'S', ru: 'ы', ruShift: 'Ы', fz: 'lr', isLetter: true },
-          { code: 'KeyD', qwerty: 'D', ru: 'в', ruShift: 'В', fz: 'lm', isLetter: true },
-          { code: 'KeyF', qwerty: 'F', ru: 'а', ruShift: 'А', fz: 'li', bump: true, isLetter: true },
-          { code: 'KeyG', qwerty: 'G', ru: 'п', ruShift: 'П', fz: 'li', isLetter: true },
-          { code: 'KeyH', qwerty: 'H', ru: 'р', ruShift: 'Р', fz: 'ri', isLetter: true },
-          { code: 'KeyJ', qwerty: 'J', ru: 'о', ruShift: 'О', fz: 'ri', bump: true, isLetter: true },
-          { code: 'KeyK', qwerty: 'K', ru: 'л', ruShift: 'Л', fz: 'rm', isLetter: true },
-          { code: 'KeyL', qwerty: 'L', ru: 'д', ruShift: 'Д', fz: 'rr', isLetter: true },
-          { code: 'Semicolon', qwerty: ';', ru: 'ж', ruShift: 'Ж', fz: 'rp', isLetter: true },
-          { code: 'Quote', qwerty: "'", ru: 'э', ruShift: 'Э', fz: 'rp', isLetter: true },
-          { code: 'Enter', qwerty: 'Enter', ru: '↵', ruShift: '↵', fz: 'rp', w: 2.0, special: true }
-        ],
-        [
-          { code: 'ShiftLeft', qwerty: 'Shift', ru: 'Shift', ruShift: 'Shift', fz: 'lp', w: 2.2, special: true },
-          { code: 'KeyZ', qwerty: 'Z', ru: 'я', ruShift: 'Я', fz: 'lp', isLetter: true },
-          { code: 'KeyX', qwerty: 'X', ru: 'ч', ruShift: 'Ч', fz: 'lr', isLetter: true },
-          { code: 'KeyC', qwerty: 'C', ru: 'с', ruShift: 'С', fz: 'lm', isLetter: true },
-          { code: 'KeyV', qwerty: 'V', ru: 'м', ruShift: 'М', fz: 'li', isLetter: true },
-          { code: 'KeyB', qwerty: 'B', ru: 'и', ruShift: 'И', fz: 'li', isLetter: true },
-          { code: 'KeyN', qwerty: 'N', ru: 'т', ruShift: 'Т', fz: 'ri', isLetter: true },
-          { code: 'KeyM', qwerty: 'M', ru: 'ь', ruShift: 'Ь', fz: 'ri', isLetter: true },
-          { code: 'Comma', qwerty: ',', ru: 'б', ruShift: 'Б', fz: 'rm', isLetter: true },
-          { code: 'Period', qwerty: '.', ru: 'ю', ruShift: 'Ю', fz: 'rr', isLetter: true },
-          { code: 'Slash', qwerty: '/', ru: '.', ruShift: ',', fz: 'rp' },
-          { code: 'ShiftRight', qwerty: 'Shift', ru: 'Shift', ruShift: 'Shift', fz: 'rp', w: 2.5, special: true }
-        ],
-        [
-          { code: 'Space', qwerty: 'Space', ru: 'Space', ruShift: 'Space', fz: 'th', w: 7.5, special: true }
-        ]
-      ];
+      function loadAndMigrateStorage() {
+        try {
+          const rawV3 = localStorage.getItem(STORAGE_V3);
+          if (rawV3) {
+            const parsed = JSON.parse(rawV3);
+            const prefs = { ...DEFAULT_PREFS, ...(parsed.prefs || {}) };
+            if (prefs.fadeMode === 'cyrillic') prefs.fadeMode = 'target';
+            return {
+              statsByLayout: parsed.statsByLayout || {},
+              customDecksByLayout: parsed.customDecksByLayout || {},
+              prefs
+            };
+          }
+          // Migrate legacy v2 / v1 data into ru-jcuken namespace cleanly
+          for (const k of LEGACY_KEYS) {
+            const rawLegacy = localStorage.getItem(k);
+            if (!rawLegacy) continue;
+            const old = JSON.parse(rawLegacy);
+            const prefs = { ...DEFAULT_PREFS, ...(old.prefs || {}) };
+            if (prefs.fadeMode === 'cyrillic') prefs.fadeMode = 'target';
+            const migratedDecks = Array.isArray(old.customDecks)
+              ? old.customDecks.map(d => ({
+                  id: d.id,
+                  name: d.name,
+                  items: (d.items || []).map(it => ({
+                    word: it.word || it.ru || '',
+                    stress: it.stress || it.word || it.ru || '',
+                    mean: it.mean || it.ko || '',
+                    pron: it.pron || '',
+                    pos: 'custom',
+                    level: 'MY',
+                    stage: it.stage || 5,
+                    freq: it.freq || 1
+                  })).filter(it => it.word)
+                }))
+              : [];
+            return {
+              statsByLayout: {
+                'ru-jcuken': {
+                  keyStats: old.keyStats || {},
+                  wordStats: old.wordStats || {}
+                }
+              },
+              customDecksByLayout: migratedDecks.length > 0 ? { 'ru-jcuken': migratedDecks } : {},
+              prefs
+            };
+          }
+        } catch {}
+        return { statsByLayout: {}, customDecksByLayout: {}, prefs: { ...DEFAULT_PREFS } };
+      }
 
-      const CODE_TO_KEY = {};
-      const CHAR_TO_SPEC = {};
-      const ALL_CYRILLIC_LETTERS = [];
-      const CYRILLIC_SET = new Set();
+      const persisted = loadAndMigrateStorage();
+      const state = {
+        tab: 'curriculum',
+        stageId: 'stage1',
+        deckId: 'all',
+        statsByLayout: persisted.statsByLayout,
+        customDecksByLayout: persisted.customDecksByLayout,
+        prefs: persisted.prefs,
 
-      for (const row of KEYBOARD_ROWS) {
-        for (const k of row) {
-          CODE_TO_KEY[k.code] = k;
-          if (!k.special) {
-            CHAR_TO_SPEC[k.ru] = { code: k.code, shift: false, key: k };
-            if (k.ruShift && k.ruShift !== k.ru) {
-              CHAR_TO_SPEC[k.ruShift] = { code: k.code, shift: true, key: k };
+        // Active layout compiled indexes
+        layout: null,
+        codeToKey: {},
+        charToSpec: {},
+        letterList: [],
+        letterSet: new Set(),
+        stageUnlockedMap: {},
+        stageUnlockedList: [],
+        activeWords: [],
+        activeSentences: [],
+
+        // Round runtime
+        queue: [],
+        itemIndex: 0,
+        charIndex: 0,
+        currentWordHadMiss: false,
+        roundDone: false,
+        roundHits: 0,
+        roundMisses: 0,
+        roundStreak: 0,
+        roundBestStreak: 0,
+        roundStartTime: null,
+        lastCharTime: null,
+        roundKeyStats: {},
+        hintRevealedCode: null,
+        hesitationTimer: null,
+        activeWeakTargets: [],
+        lastParsedImport: { items: [], skipped: [] },
+        lastPoolCount: 0,
+        lastPoolKind: 'words'
+      };
+
+      function ensureLayoutBucket(layoutId = state.prefs.layoutId) {
+        if (!state.statsByLayout[layoutId]) {
+          state.statsByLayout[layoutId] = { keyStats: {}, wordStats: {} };
+        }
+        if (!state.customDecksByLayout[layoutId]) {
+          state.customDecksByLayout[layoutId] = [];
+        }
+        return state.statsByLayout[layoutId];
+      }
+
+      function getKeyStats() { return ensureLayoutBucket().keyStats; }
+      function getWordStats() { return ensureLayoutBucket().wordStats; }
+      function getCustomDecks() {
+        ensureLayoutBucket();
+        return state.customDecksByLayout[state.prefs.layoutId];
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_V3, JSON.stringify({
+            statsByLayout: state.statsByLayout,
+            customDecksByLayout: state.customDecksByLayout,
+            prefs: state.prefs
+          }));
+        } catch {}
+      }
+
+      // ============================================================
+      // 3. i18n Translation Helper t(key, vars)
+      // ============================================================
+      function t(key, vars = null) {
+        const locales = window.UI_LOCALES || {};
+        const dict = locales[state.prefs.uiLang] || locales.en || locales.ko || {};
+        let str = dict[key];
+        if (str === undefined) str = (locales.en && locales.en[key]) || (locales.ko && locales.ko[key]) || key;
+        if (vars) {
+          for (const [k, v] of Object.entries(vars)) {
+            str = str.replaceAll(`{${k}}`, String(v));
+          }
+        }
+        return str;
+      }
+
+      function getBaseLegend(code) {
+        const kb = (window.BASE_KEYBOARDS && window.BASE_KEYBOARDS[state.prefs.baseKb])
+          || (window.BASE_KEYBOARDS && window.BASE_KEYBOARDS.qwerty);
+        return (kb && kb.legends && kb.legends[code]) || '';
+      }
+
+      function getBaseKbShortName() {
+        const kb = window.BASE_KEYBOARDS && window.BASE_KEYBOARDS[state.prefs.baseKb];
+        return kb ? kb.label.split(' ')[0] : 'QWERTY';
+      }
+
+      // ============================================================
+      // 4. Layout Compilation & Pack Loading
+      // ============================================================
+      function compileActiveLayout(layout) {
+        state.layout = layout;
+        state.codeToKey = {};
+        state.charToSpec = {};
+        state.letterList = [];
+        state.letterSet = new Set();
+
+        for (const row of layout.rows) {
+          for (const k of row) {
+            state.codeToKey[k.code] = k;
+            if (!k.special && k.char) {
+              state.charToSpec[k.char] = { code: k.code, shift: false, key: k };
+              if (k.shift && k.shift !== k.char) {
+                state.charToSpec[k.shift] = { code: k.code, shift: true, key: k };
+              }
+            }
+            if (k.isLetter && k.char) {
+              state.letterList.push(k.char);
+              state.letterSet.add(k.char);
             }
           }
-          if (k.isLetter) {
-            ALL_CYRILLIC_LETTERS.push(k.ru);
-            CYRILLIC_SET.add(k.ru);
+        }
+        state.charToSpec[' '] = { code: 'Space', shift: false, key: state.codeToKey['Space'] };
+
+        // Cumulative stage unlocked sets
+        state.stageUnlockedMap = {};
+        state.stageUnlockedList = [];
+        const cum = new Set([' ', '-']);
+        for (const st of layout.stages) {
+          if (st.id === 'weak') {
+            state.stageUnlockedMap[st.id] = new Set([...state.letterList, '.', ',', '?', '!', ';', "'", '-', ' ']);
+          } else {
+            for (const ch of st.newKeys) cum.add(ch);
+            const snap = new Set(cum);
+            state.stageUnlockedMap[st.id] = snap;
+            if (st.num <= 5) state.stageUnlockedList.push({ num: st.num, set: snap });
           }
         }
       }
-      CHAR_TO_SPEC[' '] = { code: 'Space', shift: false, key: CODE_TO_KEY['Space'] };
 
-      // ============================================================
-      // 2. Master Word Bank & Automatic Stage / Theme Indexing
-      // ============================================================
-      const COMBINING_ACUTE = '\u0301';
-      const MASTER_WORDS = Array.isArray(window.RUSSIAN_WORD_BANK) ? window.RUSSIAN_WORD_BANK : [];
-      const MASTER_SENTENCES = Array.isArray(window.RUSSIAN_SENTENCES) ? window.RUSSIAN_SENTENCES : [];
-
-      const CURRICULUM_STAGES = [
-        {
-          id: 'stage1', num: 1, short: '1 · 홈로우',
-          title: '1단계 · 홈로우 핵심 (10키)',
-          desc: '검지 돌기 F(А), J(О) 기준 · ФЫВА ПР ОЛДЖ',
-          newKeys: ['ф', 'ы', 'в', 'а', 'п', 'р', 'о', 'л', 'д', 'ж'],
-          warmups: [
-            { ru: 'фыва', stress: 'фыва', ko: '왼손 홈로우 리듬', pron: '프-으-브-아', pos: '리듬', level: 'A1' },
-            { ru: 'олдж', stress: 'олдж', ko: '오른손 홈로우 리듬', pron: '오-르-드-즈', pos: '리듬', level: 'A1' },
-            { ru: 'аоао', stress: 'аоао', ko: '양 검지 돌기(F·J) 감각', pron: '아-오-아-오', pos: '리듬', level: 'A1' },
-            { ru: 'прап', stress: 'прап', ko: '검지 안쪽(G·H) 확장', pron: '쁘-라-쁘', pos: '리듬', level: 'A1' },
-            { ru: 'вало', stress: 'вало', ko: '중지·검지 연계', pron: '바-로', pos: '리듬', level: 'A1' },
-            { ru: 'фыва олдж', stress: 'фыва олдж', ko: '홈로우 전체 왕복', pron: '홈로우 전체', pos: '리듬', level: 'A1' }
-          ]
-        },
-        {
-          id: 'stage2', num: 2, short: '2 · 윗줄 핵심',
-          title: '2단계 · 윗줄 핵심 (+6키)',
-          desc: 'E(У) R(К) T(Е) Y(Н) U(Г) P(З) 추가',
-          newKeys: ['у', 'к', 'е', 'н', 'г', 'з'],
-          warmups: [
-            { ru: 'укен', stress: 'укен', ko: '윗줄 중앙 리듬 (E·R·T·Y)', pron: '우-끄-예-느', pos: '리듬', level: 'A1' },
-            { ru: 'кегз', stress: 'кегз', ko: '윗줄 손가락 뻗기', pron: '끄-예-그-즈', pos: '리듬', level: 'A1' },
-            { ru: 'рукн', stress: 'рукн', ko: '홈로우↔윗줄 전환', pron: '루-끄-느', pos: '리듬', level: 'A1' },
-            { ru: 'геза', stress: 'геза', ko: '검지·새끼 연계', pron: '게-자', pos: '리듬', level: 'A1' }
-          ]
-        },
-        {
-          id: 'stage3', num: 3, short: '3 · 아랫줄 핵심',
-          title: '3단계 · 아랫줄 핵심 (+6키)',
-          desc: 'Z(Я) X(Ч) C(С) V(М) B(И) N(Т) 추가',
-          newKeys: ['я', 'ч', 'с', 'м', 'и', 'т'],
-          warmups: [
-            { ru: 'ячсм', stress: 'ячсм', ko: '왼손 아랫줄 (Z·X·C·V)', pron: '야-치-스-므', pos: '리듬', level: 'A1' },
-            { ru: 'мита', stress: 'мита', ko: '아랫줄 검지 (V·B·N)', pron: '미-따', pos: '리듬', level: 'A1' },
-            { ru: 'ситя', stress: 'ситя', ko: '아랫줄 교차 리듬', pron: '시-땨', pos: '리듬', level: 'A1' },
-            { ru: 'чмит', stress: 'чмит', ko: '약지·검지 감각', pron: '치-미-뜨', pos: '리듬', level: 'A1' }
-          ]
-        },
-        {
-          id: 'stage4', num: 4, short: '4 · 윗줄 완성',
-          title: '4단계 · 윗줄 완성 (+6키)',
-          desc: 'Q(Й) W(Ц) I(Ш) O(Щ) [(Х) ](Ъ) — 윗줄 완전 정복',
-          newKeys: ['й', 'ц', 'ш', 'щ', 'х', 'ъ'],
-          warmups: [
-            { ru: 'йцук', stress: 'йцук', ko: '왼손 윗줄 (Q·W·E·R)', pron: '이-쯔-우-끄', pos: '리듬', level: 'A1' },
-            { ru: 'шщзхъ', stress: 'шщзхъ', ko: '오른손 윗줄 (I·O·P·[·])', pron: '쉬-샤-즈-흐', pos: '리듬', level: 'A1' },
-            { ru: 'йцшщ', stress: 'йцшщ', ko: '양손 외곽 키 교차', pron: '이-쯔-쉬-샤', pos: '리듬', level: 'A1' },
-            { ru: 'хъхъ', stress: 'хъхъ', ko: '대괄호 자리([·]) 감각', pron: '흐-경음', pos: '리듬', level: 'A1' }
-          ]
-        },
-        {
-          id: 'stage5', num: 5, short: '5 · 전체 33자',
-          title: '5단계 · 전체 33자 완성 (+5키)',
-          desc: "M(Ь) ,(Б) .(Ю) '(Э) `(Ё) — 구석 특수 글자 정복",
-          newKeys: ['ь', 'б', 'ю', 'э', 'ё'],
-          warmups: [
-            { ru: 'ьбюэ', stress: 'ьбюэ', ko: "오른손 아랫줄·끝 (M·,·.·')", pron: '연음-브-유-에', pos: '리듬', level: 'A1' },
-            { ru: 'ёэбю', stress: 'ёэбю', ko: '가장 헷갈리는 4키 집중', pron: '요-에-브-유', pos: '리듬', level: 'A1' },
-            { ru: 'бюьэ', stress: 'бюьэ', ko: '쉼표·마침표 자리 자음', pron: '브-유-연음-에', pos: '리듬', level: 'A1' },
-            { ru: 'ёлка эхо', stress: 'ёлка э́хо', ko: "왼쪽 끝(`)↔오른쪽 끝(')", pron: '욜까 에하', pos: '리듬', level: 'A1' }
-          ]
-        },
-        {
-          id: 'stage6', num: 6, short: '6 · 실전 문장',
-          title: '6단계 · 실전 문장 & 구두점',
-          desc: 'Shift 대문자 · /(마침표) · Shift+/(쉼표) · Shift+7(?)',
-          newKeys: ['.', ',', '?', '!'],
-          warmups: [],
-          roundSize: 8
-        },
-        {
-          id: 'weak', num: 99, short: '취약 키 집중',
-          title: '적응형 · 취약 키 집중 훈련',
-          desc: '오타가 많거나 반응 속도가 느린 키가 들어간 단어를 우선 출제합니다',
-          newKeys: [],
-          warmups: []
-        }
-      ];
-
-      // Build cumulative unlocked sets for stages 1..6
-      const STAGE_UNLOCKED_LIST = [];
-      let _cum = new Set();
-      for (const st of CURRICULUM_STAGES) {
-        if (st.id === 'weak') {
-          st.unlocked = new Set([...ALL_CYRILLIC_LETTERS, '.', ',', '?', '!', '-', ' ']);
-        } else {
-          for (const ch of st.newKeys) _cum.add(ch);
-          st.unlocked = new Set([..._cum, '-', ' ']);
-          if (st.num <= 5) STAGE_UNLOCKED_LIST.push({ num: st.num, set: st.unlocked });
-        }
-      }
-
-      function computeMinStage(ru) {
+      function computeMinStage(word) {
         const letters = [];
-        for (const ch of ru.toLowerCase()) {
-          if (CYRILLIC_SET.has(ch)) letters.push(ch);
+        for (const ch of word.toLowerCase()) {
+          if (state.letterSet.has(ch) || (state.layout.langCode === 'uk' && ch === "'")) {
+            letters.push(ch);
+          }
         }
-        for (const s of STAGE_UNLOCKED_LIST) {
+        for (const s of state.stageUnlockedList) {
           if (letters.every(ch => s.set.has(ch))) return s.num;
         }
         return 5;
       }
 
-      const BUILTIN_DECKS = [
-        { id: 'all', short: '전체 빈출', title: '전체 빈출 단어장', desc: 'ТРКИ A1~B1 빈도순 전체 마스터 어휘' },
-        { id: 'greetings', short: '인사·회화', title: '테마 단어장 · 필수 인사 & 회화', desc: '일상에서 가장 먼저 쓰는 인사·반응 표현' },
-        { id: 'verbs', short: '동사 핵심', title: '테마 단어장 · 핵심 동사', desc: '불완료/완료 쌍과 자주 쓰는 동사 표현' },
-        { id: 'adjectives', short: '형용사', title: '테마 단어장 · 자주 쓰는 형용사', desc: '크기·색깔·성격·감정·상태 묘사' },
-        { id: 'food', short: '음식·카페', title: '테마 단어장 · 음식 & 카페', desc: '식당·카페·장보기 필수 어휘' },
-        { id: 'travel', short: '여행·교통', title: '테마 단어장 · 여행 & 교통', desc: '공항·지하철·길 찾기·도시 장소' },
-        { id: 'people', short: '사람·가족', title: '테마 단어장 · 사람·가족·신체', desc: '가족 관계, 직업, 신체와 건강' },
-        { id: 'home', short: '집·의류', title: '테마 단어장 · 집·일상·의류', desc: '주거 공간, 가구, 생활용품, 옷차림' },
-        { id: 'nature', short: '자연·날씨', title: '테마 단어장 · 자연·날씨·동물', desc: '계절, 기상, 지형, 동식물' },
-        { id: 'time', short: '시간·숫자', title: '테마 단어장 · 시간·숫자·달력', desc: '숫자, 요일, 월, 계절과 시간 표현' },
-        { id: 'work', short: '직장·학습·IT', title: '테마 단어장 · 직장·학습·IT', desc: '업무, 학교, 어학, 컴퓨터·디지털 용어' },
-        { id: 'society', short: '문화·감정', title: '테마 단어장 · 문화·감정·사회', desc: '예술, 취미, 감정, 추상 개념' },
-        { id: 'grammar', short: '부사·문법', title: '테마 단어장 · 대명사·부사·접속사', desc: '문장을 연결하는 핵심 기능어' }
-      ];
+      function hydrateTargetWords() {
+        const lang = state.layout.langCode;
+        const ui = state.prefs.uiLang;
+        const core = (window.TARGET_WORD_CORES && window.TARGET_WORD_CORES[lang]) || [];
+        const loc = (window.TARGET_LOCS && window.TARGET_LOCS[`${lang}:${ui}`]) || { meanings: {}, prons: {}, sentences: [] };
 
-      // ============================================================
-      // 3. Browser Russian -> Korean Phonetic Generator (for Imports)
-      // ============================================================
-      const RU_VOWELS = new Set('аеёиоуыэюя'.split(''));
-      function russianToKoreanPron(ru, stressStr = '') {
-        const cleanParts = ru.trim().split(/\s+/);
-        if (cleanParts.length > 1) {
-          return cleanParts.map(p => russianToKoreanPron(p, '')).join(' ');
-        }
-        const w = ru.toLowerCase().trim();
-        if (!w) return '';
-
-        // Determine stressed index
-        let stressIdx = -1;
-        if (stressStr && stressStr.includes(COMBINING_ACUTE)) {
-          let pos = 0;
-          for (const ch of stressStr.toLowerCase()) {
-            if (ch === COMBINING_ACUTE) stressIdx = pos - 1;
-            else pos++;
-          }
-        }
-        if (stressIdx < 0) {
-          const yo = w.indexOf('ё');
-          if (yo !== -1) stressIdx = yo;
-          else {
-            const vIdxs = [];
-            for (let i = 0; i < w.length; i++) if (RU_VOWELS.has(w[i])) vIdxs.push(i);
-            if (vIdxs.length === 1) stressIdx = vIdxs[0];
-          }
-        }
-
-        const CONS_INIT = {
-          'б':'ㅂ','в':'ㅂ','г':'ㄱ','д':'ㄷ','ж':'ㅈ','з':'ㅈ','к':'ㄲ','л':'ㄹ','м':'ㅁ',
-          'н':'ㄴ','п':'ㅃ','р':'ㄹ','с':'ㅅ','т':'ㄸ','ф':'ㅍ','х':'ㅎ','ц':'ㅉ','ч':'ㅊ','ш':'ㅅ','щ':'ㅅ'
-        };
-        const VOWEL_SOLO = { 'а':'아','е':'예','ё':'요','и':'이','о':'오','у':'우','ы':'으이','э':'에','ю':'유','я':'야' };
-        const VOWEL_JUNG = { 'а':0,'е':5,'ё':12,'и':20,'о':8,'у':13,'ы':18,'э':5,'ю':17,'я':2 };
-        const CHO_STR = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-        const JONG_MAP = { 'ㄴ': 4, 'ㄹ': 8, 'ㅁ': 16 };
-        const SOLO_END = { 'б':'쁘','в':'프','г':'끄','д':'뜨','ж':'쉬','з':'스','й':'이','к':'끄','л':'르','м':'므','н':'느','п':'쁘','р':'르','с':'스','т':'뜨','ф':'프','х':'흐','ц':'쯔','ч':'치','ш':'쉬','щ':'쉬' };
-        const SOLO_MID = { 'б':'브','в':'브','г':'그','д':'드','ж':'즈','з':'즈','й':'이','к':'끄','л':'르','м':'므','н':'느','п':'쁘','р':'르','с':'스','т':'뜨','ф':'프','х':'흐','ц':'쯔','ч':'치','ш':'쉬','щ':'쉬' };
-
-        const compose = (cho, jung) => String.fromCharCode(0xAC00 + CHO_STR.indexOf(cho) * 588 + jung * 28);
-        const out = [];
-        for (let i = 0; i < w.length; ) {
-          const ch = w[i];
-          if (ch === '-' || ch === 'ъ' || ch === 'ь') { i++; continue; }
-          if (RU_VOWELS.has(ch)) {
-            const v = (ch === 'о' && stressIdx !== -1 && i !== stressIdx) ? 'а' : ch;
-            out.push(VOWEL_SOLO[v]);
-            i++;
-            continue;
-          }
-          if (ch === 'й') { out.push('이'); i++; continue; }
-          if (CONS_INIT[ch] && i + 1 < w.length && RU_VOWELS.has(w[i + 1])) {
-            const vIdx = i + 1;
-            const v = (w[vIdx] === 'о' && stressIdx !== -1 && vIdx !== stressIdx) ? 'а' : w[vIdx];
-            if ((ch === 'ш' || ch === 'щ') && v === 'и') out.push('쉬');
-            else out.push(compose(CONS_INIT[ch], VOWEL_JUNG[v]));
-            i += 2;
-            continue;
-          }
-          const isEnd = i === w.length - 1 || (i === w.length - 2 && (w[i + 1] === 'ь' || w[i + 1] === 'ъ'));
-          if ((ch === 'н' || ch === 'л' || ch === 'м') && out.length > 0) {
-            const prev = out[out.length - 1];
-            const code = prev.charCodeAt(prev.length - 1);
-            if (code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 === 0) {
-              out[out.length - 1] = prev.slice(0, -1) + String.fromCharCode(code + JONG_MAP[CONS_INIT[ch]]);
-              i++;
-              continue;
-            }
-          }
-          const sym = (isEnd ? SOLO_END : SOLO_MID)[ch];
-          if (sym) out.push(sym);
-          i++;
-        }
-        return out.join('');
+        state.activeWords = core.map(w => {
+          const k = w.word.toLowerCase();
+          return {
+            ...w,
+            mean: loc.meanings[k] ?? '',
+            pron: loc.prons[k] ?? ''
+          };
+        });
+        state.activeSentences = (loc.sentences || []).map((s, idx) => ({
+          word: s.word,
+          stress: s.stress || s.word,
+          mean: s.mean || '',
+          pron: s.pron || '',
+          pos: 'sentence',
+          level: 'A2',
+          stage: 6,
+          freq: idx + 1
+        }));
       }
 
-      // Parse user-pasted CSV / TSV / Anki text into validated word items
+      async function ensurePacksLoaded(layoutId, uiLang) {
+        const layoutSrc = LAYOUT_FILES[layoutId] || LAYOUT_FILES['ru-jcuken'];
+        const uiSrc = `./locales/ui.${uiLang}.js`;
+        // Always load fallback ui.en.js too for guaranteed key fallback
+        const tasks = [loadScriptOnce(layoutSrc), loadScriptOnce(uiSrc)];
+        if (uiLang !== 'en') tasks.push(loadScriptOnce('./locales/ui.en.js'));
+        await Promise.all(tasks);
+
+        const layoutObj = window.TARGET_LAYOUTS[layoutId] || window.TARGET_LAYOUTS['ru-jcuken'];
+        const lang = layoutObj.langCode;
+        await Promise.all([
+          loadScriptOnce(`./data/${lang}/words.js`),
+          loadScriptOnce(`./data/${lang}/loc.${uiLang}.js`)
+        ]);
+        return layoutObj;
+      }
+
+      // ============================================================
+      // 5. Diacritic Alignment, Custom Importer & Fallback Pronunciation
+      // ============================================================
+      function stripWordDiacritics(str) {
+        let out = str.replaceAll(COMBINING_ACUTE, '');
+        if (state.layout && state.layout.langCode === 'el') {
+          let mapped = '';
+          for (const ch of out) mapped += GREEK_STRIP[ch] || ch;
+          out = mapped;
+        }
+        return out;
+      }
+
+      function buildDisplayGlyphs(item, showDiacritics) {
+        if (!showDiacritics || !item.stress || item.stress === item.word) {
+          return Array.from(item.word);
+        }
+        const glyphs = [];
+        for (const ch of item.stress) {
+          if (ch === COMBINING_ACUTE && glyphs.length > 0) glyphs[glyphs.length - 1] += ch;
+          else glyphs.push(ch);
+        }
+        return glyphs.length === item.word.length ? glyphs : Array.from(item.word);
+      }
+
+      function fallbackPronunciation(word) {
+        // Lightweight fallback for custom-imported entries without a pronunciation column
+        const lang = state.layout.langCode;
+        if (lang === 'el') {
+          const map = { 'α':'a','β':'v','γ':'g','δ':'dh','ε':'e','ζ':'z','η':'i','θ':'th','ι':'i','κ':'k','λ':'l','μ':'m','ν':'n','ξ':'ks','ο':'o','π':'p','ρ':'r','σ':'s','ς':'s','τ':'t','υ':'i','φ':'f','χ':'kh','ψ':'ps','ω':'o' };
+          return Array.from(word.toLowerCase()).map(c => map[c] ?? c).join('');
+        }
+        const cyrMap = { 'а':'a','б':'b','в':'v','г':'g','ґ':'g','д':'d','е':'e','є':'ye','ё':'yo','ж':'zh','з':'z','и':'i','і':'i','ї':'yi','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':"'",'э':'e','ю':'yu','я':'ya' };
+        return Array.from(word.toLowerCase()).map(c => cyrMap[c] ?? c).join('');
+      }
+
       function parseCustomVocabText(rawText) {
         const lines = rawText.split(/\r?\n/);
         const items = [];
@@ -1555,8 +1472,7 @@
 
         for (let idx = 0; idx < lines.length; idx++) {
           let line = lines[idx].trim();
-          if (!line || line.startsWith('#')) continue; // Skip Anki metadata comments
-          // Strip HTML tags from Anki exports
+          if (!line || line.startsWith('#')) continue;
           line = line.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').trim();
           if (!line) continue;
 
@@ -1568,120 +1484,47 @@
           else cols = [line];
 
           cols = cols.map(c => c.trim().replace(/^["']|["']$/g, '').trim());
-          const rawRu = cols[0] || '';
-          const plainRu = rawRu.replaceAll(COMBINING_ACUTE, '').trim();
+          const rawWord = cols[0] || '';
+          const plainWord = stripWordDiacritics(rawWord).trim();
+          if (/^(ru|uk|el|word|front|단어|слово)$/i.test(plainWord)) continue;
 
-          // Skip header lines like "ru	ko" or "word,meaning"
-          if (/^(ru|russian|word|front|단어|러시아어)$/i.test(plainRu)) continue;
-
-          // Validate every character is typable on Russian ЙЦУКЕН
-          if (!plainRu || !/[а-яёА-ЯЁ]/.test(plainRu)) {
-            skipped.push({ line: idx + 1, raw: line, reason: '러시아어 글자 없음' });
+          const hasTargetLetter = Array.from(plainWord.toLowerCase()).some(ch => state.letterSet.has(ch));
+          if (!plainWord || !hasTargetLetter) {
+            skipped.push({ line: idx + 1, raw: line });
             continue;
           }
           let invalidChar = null;
-          for (const ch of plainRu) {
-            if (!CHAR_TO_SPEC[ch]) { invalidChar = ch; break; }
+          for (const ch of plainWord) {
+            if (!state.charToSpec[ch]) { invalidChar = ch; break; }
           }
           if (invalidChar) {
-            skipped.push({ line: idx + 1, raw: line, reason: `지원되지 않는 문자 (${invalidChar})` });
+            skipped.push({ line: idx + 1, raw: line });
             continue;
           }
-
-          const key = plainRu.toLowerCase();
+          const key = plainWord.toLowerCase();
           if (seen.has(key)) continue;
           seen.add(key);
 
-          const ko = cols[1] || '사용자 단어';
-          const stress = rawRu.includes(COMBINING_ACUTE) ? rawRu : plainRu;
-          const pron = cols[2] || russianToKoreanPron(plainRu, stress);
-          const pos = cols[3] || '사용자';
-
           items.push({
-            ru: plainRu,
-            stress,
-            ko,
-            pron,
-            pos,
+            word: plainWord,
+            stress: rawWord !== plainWord ? rawWord : plainWord,
+            mean: cols[1] || t('custom.defaultMean'),
+            pron: cols[2] || fallbackPronunciation(plainWord),
+            pos: 'custom',
             level: 'MY',
-            tags: ['custom'],
-            stage: computeMinStage(plainRu),
+            stage: computeMinStage(plainWord),
             freq: items.length + 1
           });
         }
         return { items, skipped };
       }
 
-      // Split stress string into 1-to-1 display glyphs matching ru.length
-      function buildDisplayGlyphs(item, showStress) {
-        if (!showStress || !item.stress || item.stress === item.ru) {
-          return Array.from(item.ru);
-        }
-        const glyphs = [];
-        for (const ch of item.stress) {
-          if (ch === COMBINING_ACUTE && glyphs.length > 0) {
-            glyphs[glyphs.length - 1] += ch;
-          } else {
-            glyphs.push(ch);
-          }
-        }
-        return glyphs.length === item.ru.length ? glyphs : Array.from(item.ru);
-      }
-
       // ============================================================
-      // 4. Persistent Storage (localStorage)
+      // 6. Mastery Metrics, Web Audio & Multi-Lang TTS
       // ============================================================
-      const STORAGE_KEY = 'jcuken_master_v2';
-      const LEGACY_KEY = 'jcuken_master_v1';
-      const DEFAULT_PREFS = {
-        fadeMode: 'full',
-        sound: true,
-        inputMode: 'code',
-        ttsMode: 'onComplete',
-        zones: true,
-        heatmap: false,
-        warmup: false,
-        stress: true,
-        orderMode: 'unseen',   // 'unseen' | 'missed' | 'random'
-        levelFilter: 'all',    // 'all' | 'top300' | 'A1' | 'A2' | 'B1'
-        posFilter: 'all',
-        theme: ''
-      };
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-          if (!raw) return { keyStats: {}, wordStats: {}, customDecks: [], prefs: { ...DEFAULT_PREFS } };
-          const parsed = JSON.parse(raw);
-          return {
-            keyStats: parsed.keyStats || {},
-            wordStats: parsed.wordStats || {},
-            customDecks: Array.isArray(parsed.customDecks) ? parsed.customDecks : [],
-            prefs: { ...DEFAULT_PREFS, ...(parsed.prefs || {}) }
-          };
-        } catch {
-          return { keyStats: {}, wordStats: {}, customDecks: [], prefs: { ...DEFAULT_PREFS } };
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            keyStats: state.keyStats,
-            wordStats: state.wordStats,
-            customDecks: state.customDecks,
-            prefs: state.prefs
-          }));
-        } catch {
-          // Ignore storage quota errors
-        }
-      }
-
       function getKeyMetrics(letter) {
-        const st = state.keyStats[letter];
-        if (!st || st.attempts === 0) {
-          return { attempts: 0, acc: null, avgMs: null, level: 'none', weakness: 0 };
-        }
+        const st = getKeyStats()[letter];
+        if (!st || st.attempts === 0) return { attempts: 0, acc: null, avgMs: null, level: 'none', weakness: 0 };
         const acc = st.hits / st.attempts;
         const avgMs = st.hits > 0 ? Math.round(st.totalMs / st.hits) : 2500;
         let level = 'learning';
@@ -1693,26 +1536,24 @@
 
       function countMasteredLetters() {
         let c = 0;
-        for (const ch of ALL_CYRILLIC_LETTERS) if (getKeyMetrics(ch).level === 'mastered') c++;
+        for (const ch of state.letterList) if (getKeyMetrics(ch).level === 'mastered') c++;
         return c;
       }
 
       function countSeenWords() {
-        return Object.keys(state.wordStats).filter(k => (state.wordStats[k]?.seen || 0) > 0).length;
+        const ws = getWordStats();
+        return Object.keys(ws).filter(k => (ws[k]?.seen || 0) > 0).length;
       }
 
       function getTopWeakLetters(n = 6) {
-        const practiced = ALL_CYRILLIC_LETTERS
+        const practiced = state.letterList
           .map(ch => ({ ch, ...getKeyMetrics(ch) }))
           .filter(x => x.attempts > 0);
-        if (practiced.length === 0) return ['ё', 'ж', 'э', 'б', 'ю', 'х'];
+        if (practiced.length === 0) return state.layout.fallbackWeakLetters.slice(0, n);
         practiced.sort((a, b) => b.weakness - a.weakness);
         return practiced.slice(0, n).map(x => x.ch);
       }
 
-      // ============================================================
-      // 5. Web Audio & Russian TTS
-      // ============================================================
       let audioCtx = null;
       function playTone(type) {
         if (!state.prefs.sound) return;
@@ -1753,72 +1594,47 @@
         } catch {}
       }
 
-      let ruVoice = null;
-      function detectRussianVoice() {
+      function findTtsVoice(ttsLang) {
         if (!('speechSynthesis' in window)) return null;
         const voices = window.speechSynthesis.getVoices();
-        ruVoice = voices.find(v => v.lang && v.lang.toLowerCase() === 'ru-ru')
-          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ru'))
+        const lower = ttsLang.toLowerCase();
+        const short = lower.split('-')[0];
+        return voices.find(v => v.lang && v.lang.toLowerCase() === lower)
+          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(short))
           || null;
-        const infoEl = document.getElementById('tts-voice-info');
-        if (infoEl) {
-          infoEl.textContent = ruVoice
-            ? `러시아어 음성 사용 가능: ${ruVoice.name} (${ruVoice.lang})`
-            : '브라우저 기본 ru-RU 음성 사용';
-        }
-        return ruVoice;
-      }
-      if ('speechSynthesis' in window) {
-        detectRussianVoice();
-        window.speechSynthesis.onvoiceschanged = detectRussianVoice;
       }
 
-      function speakRussian(text, rate = 0.92) {
-        if (!text || !('speechSynthesis' in window)) return;
+      function updateTtsVoiceInfo() {
+        const infoEl = document.getElementById('tts-voice-info');
+        if (!infoEl || !state.layout) return;
+        const v = findTtsVoice(state.layout.ttsLang);
+        infoEl.textContent = v
+          ? t('stats.ttsAvailable', { name: v.name, lang: v.lang })
+          : t('stats.ttsFallback', { lang: state.layout.ttsLang });
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = updateTtsVoiceInfo;
+
+      function speakTarget(text, rate = 0.92) {
+        if (!text || !state.layout || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'ru-RU';
+          utter.lang = state.layout.ttsLang;
           utter.rate = rate;
-          if (!ruVoice) detectRussianVoice();
-          if (ruVoice) utter.voice = ruVoice;
+          const v = findTtsVoice(state.layout.ttsLang);
+          if (v) utter.voice = v;
           window.speechSynthesis.speak(utter);
         } catch {}
       }
 
       // ============================================================
-      // 6. Runtime State & DOM References
+      // 7. DOM References
       // ============================================================
-      const persisted = loadState();
-      const state = {
-        tab: 'curriculum',     // 'curriculum' | 'vocab' | 'custom' | 'freetype'
-        stageId: 'stage1',
-        deckId: 'all',
-        keyStats: persisted.keyStats,
-        wordStats: persisted.wordStats,
-        customDecks: persisted.customDecks,
-        prefs: persisted.prefs,
-
-        queue: [],
-        itemIndex: 0,
-        charIndex: 0,
-        currentWordHadMiss: false,
-        roundDone: false,
-        roundHits: 0,
-        roundMisses: 0,
-        roundStreak: 0,
-        roundBestStreak: 0,
-        roundStartTime: null,
-        lastCharTime: null,
-        roundKeyStats: {},
-        hintRevealedCode: null,
-        hesitationTimer: null,
-        activeWeakTargets: [],
-        lastParsedImport: { items: [], skipped: [] }
-      };
-
       const els = {
+        brandTitle: document.getElementById('brand-title'),
         brandSub: document.getElementById('brand-sub'),
+        selTargetLayout: document.getElementById('sel-target-layout'),
+        selUiLang: document.getElementById('sel-ui-lang'),
         tabs: document.querySelectorAll('.tab-btn'),
         btnSound: document.getElementById('btn-sound'),
         btnInputMode: document.getElementById('btn-input-mode'),
@@ -1834,6 +1650,7 @@
         selLevel: document.getElementById('sel-level'),
         selPos: document.getElementById('sel-pos'),
         poolSizeBadge: document.getElementById('pool-size-badge'),
+        stressToggleWrap: document.getElementById('stress-toggle-wrap'),
         chkStress: document.getElementById('chk-stress'),
         warmupWrap: document.getElementById('warmup-toggle-wrap'),
         chkWarmup: document.getElementById('chk-warmup'),
@@ -1873,15 +1690,20 @@
         btnNextStage: document.getElementById('btn-next-stage'),
         fadeBtns: document.querySelectorAll('.fade-btn'),
         fingerCue: document.getElementById('finger-cue'),
+        selBaseKb: document.getElementById('sel-base-kb'),
         chkZones: document.getElementById('chk-zones'),
         chkHeatmap: document.getElementById('chk-heatmap'),
         virtualKeyboard: document.getElementById('virtual-keyboard'),
         keyInspector: document.getElementById('key-inspector'),
+        tipsGrid: document.getElementById('tips-grid'),
         freetypeInput: document.getElementById('freetype-input'),
+        freeSamplesBar: document.getElementById('free-samples-bar'),
         freeCharCount: document.getElementById('free-char-count'),
         btnFreeSpeak: document.getElementById('btn-free-speak'),
         btnFreeCopy: document.getElementById('btn-free-copy'),
         btnFreeClear: document.getElementById('btn-free-clear'),
+        customDesc: document.getElementById('custom-desc'),
+        customSavedTitle: document.getElementById('custom-saved-title'),
         customDeckName: document.getElementById('custom-deck-name'),
         customFileInput: document.getElementById('custom-file-input'),
         customRawInput: document.getElementById('custom-raw-input'),
@@ -1892,6 +1714,7 @@
         btnCustomSave: document.getElementById('btn-custom-save'),
         customDeckList: document.getElementById('custom-deck-list'),
         statsModal: document.getElementById('stats-modal'),
+        statsModalTitle: document.getElementById('stats-modal-title'),
         btnCloseStats: document.getElementById('btn-close-stats'),
         btnResetWords: document.getElementById('btn-reset-words'),
         btnResetStats: document.getElementById('btn-reset-stats'),
@@ -1899,14 +1722,74 @@
         statsKeyGrid: document.getElementById('stats-key-grid')
       };
 
-      const keyElMap = {};
+      let keyElMap = {};
 
       // ============================================================
-      // 7. Virtual Keyboard DOM Builder
+      // 8. Virtual Keyboard DOM Builder & Static i18n Binding
       // ============================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function applyStaticI18n() {
+        document.documentElement.lang = state.prefs.uiLang;
+        document.title = t('metaTitle');
+        els.brandTitle.textContent = t('brandTitle');
+
+        const layoutLabel = t(`layout.${state.prefs.layoutId}`);
+        els.brandSub.textContent = t('brandSub', {
+          count: state.activeWords.length.toLocaleString(),
+          layout: layoutLabel
+        });
+
+        // Translate layout selector options
+        Array.from(els.selTargetLayout.options).forEach(opt => {
+          opt.textContent = t(`layout.${opt.value}`);
+        });
+
+        // Translate all data-i18n elements
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          el.textContent = t(el.dataset.i18n);
+        });
+
+        els.customDesc.textContent = t('custom.desc', { layout: layoutLabel });
+        els.customSavedTitle.textContent = t('custom.savedTitle', { layout: layoutLabel });
+        els.customDeckName.placeholder = t('custom.namePlaceholder');
+        els.customRawInput.placeholder = t('custom.rawPlaceholder');
+        els.freetypeInput.placeholder = t('free.placeholder');
+        els.keyInspector.textContent = t('kb.inspectorDefault');
+        els.freeCharCount.textContent = t('free.charCount', { count: els.freetypeInput.value.length });
+
+        // Cheat sheet localized for active target layout
+        const lc = state.layout.langCode;
+        els.tipsGrid.innerHTML = [1, 2, 3].map(n => `
+          <div>
+            <div class="tips-heading">${escapeHtml(t(`tips.${lc}.${n}.title`))}</div>
+            <p>${escapeHtml(t(`tips.${lc}.${n}.body`))}</p>
+          </div>
+        `).join('');
+
+        // Free-type sample chips
+        els.freeSamplesBar.innerHTML = `<span>${escapeHtml(t('free.samplesLabel'))}</span>` +
+          state.layout.freeSamples.map(sample =>
+            `<button type="button" class="free-sample btn-outline-bg" data-text="${escapeHtml(sample)}">${escapeHtml(sample)}</button>`
+          ).join('');
+        els.freeSamplesBar.querySelectorAll('.free-sample').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sep = els.freetypeInput.value && !els.freetypeInput.value.endsWith(' ') ? ' ' : '';
+            insertAtCursor(els.freetypeInput, sep + btn.dataset.text);
+          });
+        });
+
+        updateCustomImportPreview();
+      }
+
       function buildKeyboard() {
         els.virtualKeyboard.innerHTML = '';
-        for (const row of KEYBOARD_ROWS) {
+        keyElMap = {};
+        for (const row of state.layout.rows) {
           const rowEl = document.createElement('div');
           rowEl.className = 'kb-row';
           for (const k of row) {
@@ -1915,16 +1798,18 @@
             btn.dataset.code = k.code;
             btn.className = `keycap fz-${k.fz}`;
             btn.style.flex = `${k.w || 1} 1 0%`;
-            btn.setAttribute('aria-label', k.special ? k.qwerty : `${k.qwerty} 키 러시아어 ${k.ru}`);
+            const baseLegend = getBaseLegend(k.code);
+            btn.setAttribute('aria-label', k.special ? (k.label || k.code) : `${baseLegend} → ${k.char}`);
 
             if (k.special) {
-              btn.innerHTML = `<span class="key-special-label">${k.ru === k.qwerty ? k.qwerty : `${k.qwerty} ${k.ru}`}</span>`;
+              btn.innerHTML = `<span class="key-special-label">${escapeHtml(k.label || k.char || k.code)}</span>`;
             } else {
-              const showShiftSub = !k.isLetter && k.ruShift && k.ruShift !== k.ru;
+              const showShiftSub = !k.isLetter && k.shift && k.shift !== k.char;
+              const displayChar = k.isLetter ? (k.char === 'ς' ? 'ς' : k.char.toUpperCase()) : k.char;
               btn.innerHTML = `
-                <span class="key-qwerty">${k.qwerty}</span>
-                ${showShiftSub ? `<span class="key-sub">${k.ruShift}</span>` : ''}
-                <span class="key-ru">${k.isLetter ? k.ru.toUpperCase() : k.ru}</span>
+                <span class="key-qwerty">${escapeHtml(baseLegend)}</span>
+                ${showShiftSub ? `<span class="key-sub">${escapeHtml(k.shift)}</span>` : ''}
+                <span class="key-ru">${escapeHtml(displayChar)}</span>
                 ${k.bump ? '<span class="home-bump" aria-hidden="true"></span>' : ''}
               `;
             }
@@ -1940,24 +1825,31 @@
 
       function updateInspector(k) {
         if (k.special) {
-          if (k.code === 'Tab') els.keyInspector.textContent = 'Tab 키: 현재 단어의 러시아어 발음을 다시 듣습니다.';
-          else if (k.code === 'Space') els.keyInspector.textContent = 'Space 키: 띄어쓰기 (양 엄지)';
-          else els.keyInspector.textContent = `${k.qwerty} 키 (${FINGER_NAMES[k.fz]})`;
+          if (k.code === 'Tab') els.keyInspector.textContent = t('kb.inspectorTab');
+          else if (k.code === 'Space') els.keyInspector.textContent = t('kb.inspectorSpace');
+          else els.keyInspector.textContent = `${k.label || k.code} (${t(`finger.${k.fz}`)})`;
           return;
         }
-        const m = getKeyMetrics(k.ru);
-        const finger = FINGER_NAMES[k.fz];
-        const statText = m.attempts > 0
-          ? `정확도 ${Math.round(m.acc * 100)}% · 평균 ${m.avgMs}ms · ${m.attempts}회 입력`
-          : '아직 연습 기록 없음';
-        const shiftExtra = !k.isLetter && k.ruShift ? ` (Shift: ${k.ruShift})` : '';
-        els.keyInspector.textContent = `QWERTY [ ${k.qwerty} ] → 러시아어 [ ${k.isLetter ? k.ru.toUpperCase() : k.ru} ]${shiftExtra} · ${finger} · ${statText}`;
+        const m = getKeyMetrics(k.char);
+        const stat = m.attempts > 0
+          ? t('kb.statVal', { acc: Math.round(m.acc * 100), ms: m.avgMs, count: m.attempts })
+          : t('kb.statNone');
+        const shift = !k.isLetter && k.shift ? ` (Shift: ${k.shift})` : '';
+        const displayChar = k.isLetter ? (k.char === 'ς' ? 'ς' : k.char.toUpperCase()) : k.char;
+        els.keyInspector.textContent = t('kb.inspectorKey', {
+          base: getBaseKbShortName(),
+          key: getBaseLegend(k.code),
+          char: displayChar,
+          shift,
+          finger: t(`finger.${k.fz}`),
+          stat
+        });
       }
 
       function handleVirtualKeyClick(k) {
         if (k.code === 'Tab') {
           const item = getCurrentItem();
-          if (item) speakRussian(item.ru);
+          if (item) speakTarget(item.stress || item.word);
           return;
         }
         if (state.tab === 'freetype') {
@@ -1965,26 +1857,26 @@
           if (k.code === 'Backspace') deleteAtCursor(input);
           else if (k.code === 'Enter') insertAtCursor(input, '\n');
           else if (k.code === 'Space') insertAtCursor(input, ' ');
-          else if (!k.special) {
-            insertAtCursor(input, k.ru);
-            if (k.isLetter) speakRussian(k.ru, 1.0);
+          else if (!k.special && k.char) {
+            insertAtCursor(input, k.char);
+            if (k.isLetter) speakTarget(k.char, 1.0);
           }
           flashKey(k.code, 'ok');
           return;
         }
         if (state.tab === 'custom') return;
-        if (!state.roundDone && !k.special) {
+        if (!state.roundDone && !k.special && k.char) {
           const expected = getExpectedChar();
-          const spec = expected ? CHAR_TO_SPEC[expected] : null;
+          const spec = expected ? state.charToSpec[expected] : null;
           const useShift = spec && spec.code === k.code && spec.shift;
-          processPracticeInput(k.code, useShift ? k.ruShift : k.ru, useShift);
+          processPracticeInput(k.code, useShift ? k.shift : k.char, useShift);
         } else if (!state.roundDone && k.code === 'Space') {
           processPracticeInput('Space', ' ', false);
         }
       }
 
       // ============================================================
-      // 8. Pool Filtering & Smart Round Selection (Unseen / Missed / Weak)
+      // 9. Pool Filtering & Smart Round Builder
       // ============================================================
       function shuffle(arr) {
         const copy = arr.slice();
@@ -1996,19 +1888,27 @@
       }
 
       function getCurrentStage() {
-        return CURRICULUM_STAGES.find(s => s.id === state.stageId) || CURRICULUM_STAGES[0];
+        return state.layout.stages.find(s => s.id === state.stageId) || state.layout.stages[0];
       }
 
       function getAllDecks() {
-        const customMapped = state.customDecks.map(d => ({
+        const builtin = BUILTIN_DECK_IDS
+          .map(id => {
+            const count = id === 'all'
+              ? state.activeWords.length
+              : state.activeWords.filter(w => Array.isArray(w.tags) && w.tags.includes(id)).length;
+            return { id, count, isBuiltin: true };
+          })
+          .filter(d => d.id === 'all' || d.count > 0);
+
+        const custom = getCustomDecks().map(d => ({
           id: `custom:${d.id}`,
           customId: d.id,
-          short: `★ ${d.name}`,
-          title: `내 단어장 · ${d.name}`,
-          desc: `직접 가져온 단어장 (${d.items.length}단어)`,
+          name: d.name,
+          count: d.items.length,
           items: d.items
         }));
-        return [...BUILTIN_DECKS, ...customMapped];
+        return [...builtin, ...custom];
       }
 
       function getCurrentDeck() {
@@ -2020,7 +1920,7 @@
       function getExpectedChar() {
         const item = getCurrentItem();
         if (!item || state.roundDone) return null;
-        return item.ru[state.charIndex] || null;
+        return item.word[state.charIndex] || null;
       }
 
       function applyLevelAndPosFilters(words, isCustom = false) {
@@ -2032,110 +1932,102 @@
         }
         const pos = state.prefs.posFilter;
         if (state.tab === 'vocab' && !isCustom && pos !== 'all') {
-          if (pos === '기타') {
-            pool = pool.filter(w => !['명사', '동사', '형용사', '부사'].includes(w.pos));
-          } else {
-            pool = pool.filter(w => w.pos === pos);
-          }
+          if (pos === 'other') pool = pool.filter(w => !['noun', 'verb', 'adj', 'adv'].includes(w.pos));
+          else pool = pool.filter(w => w.pos === pos);
         }
         return pool.length > 0 ? pool : words;
       }
 
-      function getDeckPool(deck) {
-        if (deck.customId) return deck.items || [];
-        const base = deck.id === 'all'
-          ? MASTER_WORDS
-          : MASTER_WORDS.filter(w => Array.isArray(w.tags) && w.tags.includes(deck.id));
-        return applyLevelAndPosFilters(base, false);
-      }
-
-      function getStagePool(stage) {
-        if (stage.id === 'stage6') {
-          return MASTER_SENTENCES.map((s, idx) => ({
-            ru: s.ru, stress: s.ru, ko: s.ko, pron: s.pron, pos: '문장', level: 'A2', freq: idx + 1, stage: 6
-          }));
-        }
-        if (stage.id === 'weak') {
-          return applyLevelAndPosFilters(MASTER_WORDS, false);
-        }
-        const base = MASTER_WORDS.filter(w => w.stage <= stage.num);
-        return applyLevelAndPosFilters(base, false);
-      }
-
       function prioritizePool(pool, extraWeightFn = null) {
         const mode = state.prefs.orderMode;
+        const wordStats = getWordStats();
         const scored = pool.map(item => {
-          const ws = state.wordStats[item.ru.toLowerCase()] || { seen: 0, misses: 0, lastSeen: 0 };
+          const ws = wordStats[item.word.toLowerCase()] || { seen: 0, misses: 0 };
           let score = Math.random() * 1.5;
-
           if (mode === 'unseen') {
-            // Unseen words strongly prioritized, then least-seen, slightly favoring higher frequency
             score += (ws.seen === 0 ? 100 : Math.max(0, 20 - ws.seen * 4));
             score += Math.max(0, 6 - (item.freq || 500) / 300);
           } else if (mode === 'missed') {
-            // Words with errors strongly prioritized, then unseen
             score += ws.misses * 35 + (ws.seen === 0 ? 10 : 0);
           } else {
             score += Math.random() * 50;
           }
-
           if (extraWeightFn) score += extraWeightFn(item);
           return { item, score };
         });
-
         scored.sort((a, b) => b.score - a.score);
         return scored.map(x => x.item);
+      }
+
+      function setPoolBadge(count, kind = 'words') {
+        state.lastPoolCount = count;
+        state.lastPoolKind = kind;
+        els.poolSizeBadge.textContent = t(kind === 'sentences' ? 'pool.sentences' : 'pool.words', { count });
       }
 
       function buildRoundQueue() {
         if (state.tab === 'vocab') {
           const deck = getCurrentDeck();
-          const pool = getDeckPool(deck);
-          els.poolSizeBadge.textContent = `후보 ${pool.length}단어`;
+          const base = deck.customId
+            ? (deck.items || [])
+            : (deck.id === 'all' ? state.activeWords : state.activeWords.filter(w => w.tags.includes(deck.id)));
+          const pool = applyLevelAndPosFilters(base, Boolean(deck.customId));
+          setPoolBadge(pool.length, 'words');
           const ordered = prioritizePool(pool);
           const pickCount = Math.min(12, ordered.length);
-          // Slight shuffle among top candidates for freshness while preserving priority tier
-          const windowSize = Math.min(ordered.length, pickCount + 6);
-          return shuffle(ordered.slice(0, windowSize)).slice(0, pickCount);
+          return shuffle(ordered.slice(0, Math.min(ordered.length, pickCount + 6))).slice(0, pickCount);
         }
 
         const stage = getCurrentStage();
         const size = stage.roundSize || 12;
-        const pool = getStagePool(stage);
-        els.poolSizeBadge.textContent = `후보 ${pool.length}${stage.id === 'stage6' ? '문장' : '단어'}`;
 
         if (stage.id === 'stage6') {
+          const pool = state.activeSentences;
+          setPoolBadge(pool.length, 'sentences');
           const ordered = prioritizePool(pool);
           return shuffle(ordered.slice(0, Math.min(ordered.length, size + 4))).slice(0, Math.min(size, ordered.length));
         }
 
         if (stage.id === 'weak') {
+          const pool = applyLevelAndPosFilters(state.activeWords, false);
+          setPoolBadge(pool.length, 'words');
           const weakLetters = getTopWeakLetters(6);
           state.activeWeakTargets = weakLetters;
           const weakSet = new Set(weakLetters);
-          const ordered = prioritizePool(pool, (item) => {
+          const ordered = prioritizePool(pool, item => {
             let hits = 0;
-            for (const ch of item.ru.toLowerCase()) if (weakSet.has(ch)) hits++;
+            for (const ch of item.word.toLowerCase()) if (weakSet.has(ch)) hits++;
             return hits * 18;
           });
           return shuffle(ordered.slice(0, Math.min(ordered.length, size + 10))).slice(0, Math.min(size, ordered.length));
         }
 
+        const base = state.activeWords.filter(w => w.stage <= stage.num);
+        const pool = applyLevelAndPosFilters(base, false);
+        setPoolBadge(pool.length, 'words');
         const newKeySet = new Set(stage.newKeys);
-        const ordered = prioritizePool(pool, (item) => {
-          // Boost words introduced at this exact stage so new keys get heavy practice
+        const ordered = prioritizePool(pool, item => {
           let bonus = item.stage === stage.num ? 24 : 0;
-          for (const ch of item.ru.toLowerCase()) if (newKeySet.has(ch)) bonus += 4;
+          for (const ch of item.word.toLowerCase()) if (newKeySet.has(ch)) bonus += 4;
           return bonus;
         });
 
         const selected = [];
         if (state.prefs.warmup && stage.warmups && stage.warmups.length > 0) {
-          selected.push(...shuffle(stage.warmups).slice(0, Math.min(4, stage.warmups.length)));
+          const ui = state.prefs.uiLang;
+          const mapped = stage.warmups.map(w => ({
+            word: w.word,
+            stress: w.stress || w.word,
+            mean: w.mean[ui] || w.mean.en || w.mean.ko || '',
+            pron: w.pron[ui] || w.pron.en || '',
+            pos: 'rhythm',
+            level: 'A1'
+          }));
+          selected.push(...shuffle(mapped).slice(0, Math.min(4, mapped.length)));
         }
         const need = Math.max(4, size - selected.length);
-        const windowSize = Math.min(ordered.length, need + 8);
-        selected.push(...shuffle(ordered.slice(0, windowSize)).slice(0, need));
+        const picked = shuffle(ordered.slice(0, Math.min(ordered.length, need + 8))).slice(0, Math.min(need, ordered.length));
+        selected.push(...picked);
         return selected;
       }
 
@@ -2159,6 +2051,7 @@
         els.wordMetaRow.classList.remove('hidden');
         els.promptStage.classList.remove('hidden');
         els.queueRow.classList.remove('hidden');
+        els.feedbackLine.textContent = '';
 
         renderPracticeHeader();
         renderPrompt();
@@ -2168,18 +2061,15 @@
 
         if (state.prefs.ttsMode === 'onShow') {
           const item = getCurrentItem();
-          if (item && item.pos !== '리듬') speakRussian(item.ru);
+          if (item && item.pos !== 'rhythm') speakTarget(item.stress || item.word);
         }
       }
 
       // ============================================================
-      // 9. Hesitation Hint & Typing Input Handling
+      // 10. Input Handling & Hesitation Hints
       // ============================================================
       function clearHesitationTimer() {
-        if (state.hesitationTimer) {
-          clearTimeout(state.hesitationTimer);
-          state.hesitationTimer = null;
-        }
+        if (state.hesitationTimer) { clearTimeout(state.hesitationTimer); state.hesitationTimer = null; }
       }
 
       function scheduleHesitationHint() {
@@ -2187,16 +2077,21 @@
         state.hintRevealedCode = null;
         if (state.tab === 'freetype' || state.tab === 'custom' || state.roundDone) return;
         if (state.prefs.fadeMode !== 'blind' && state.prefs.fadeMode !== 'ghost') return;
-
         const expected = getExpectedChar();
         if (!expected) return;
-        const spec = CHAR_TO_SPEC[expected];
+        const spec = state.charToSpec[expected];
         if (!spec || spec.code === 'Space') return;
 
         state.hesitationTimer = setTimeout(() => {
           state.hintRevealedCode = spec.code;
           renderKeyboardStates();
-          els.feedbackLine.innerHTML = `<span style="color:var(--primary);font-weight:600;">힌트: QWERTY [ ${spec.key.qwerty} ] → ${spec.shift ? spec.key.ruShift : spec.key.ru.toUpperCase()} (${FINGER_NAMES[spec.key.fz]})</span>`;
+          const disp = spec.shift ? spec.key.shift : (spec.key.char === 'ς' ? 'ς' : spec.key.char.toUpperCase());
+          els.feedbackLine.innerHTML = `<span style="color:var(--primary);font-weight:600;">${escapeHtml(t('fb.hint', {
+            base: getBaseKbShortName(),
+            key: getBaseLegend(spec.code),
+            target: disp,
+            finger: t(`finger.${spec.key.fz}`)
+          }))}</span>`;
         }, 1800);
       }
 
@@ -2212,34 +2107,32 @@
 
       function recordKeyMetric(letter, isHit, deltaMs) {
         const lower = letter.toLowerCase();
-        if (!CYRILLIC_SET.has(lower)) return;
-
-        if (!state.keyStats[lower]) state.keyStats[lower] = { attempts: 0, hits: 0, totalMs: 0 };
-        const g = state.keyStats[lower];
-        g.attempts++;
+        if (!state.letterSet.has(lower)) return;
+        const ks = getKeyStats();
+        if (!ks[lower]) ks[lower] = { attempts: 0, hits: 0, totalMs: 0 };
+        ks[lower].attempts++;
         if (isHit) {
-          g.hits++;
-          g.totalMs += Math.min(Math.max(deltaMs, 80), 4000);
+          ks[lower].hits++;
+          ks[lower].totalMs += Math.min(Math.max(deltaMs, 80), 4000);
         }
-
         if (!state.roundKeyStats[lower]) state.roundKeyStats[lower] = { hits: 0, misses: 0, totalMs: 0 };
-        const r = state.roundKeyStats[lower];
         if (isHit) {
-          r.hits++;
-          r.totalMs += Math.min(Math.max(deltaMs, 80), 4000);
+          state.roundKeyStats[lower].hits++;
+          state.roundKeyStats[lower].totalMs += Math.min(Math.max(deltaMs, 80), 4000);
         } else {
-          r.misses++;
+          state.roundKeyStats[lower].misses++;
         }
       }
 
       function recordWordCompletion(item) {
-        if (!item || item.pos === '리듬') return;
-        const key = item.ru.toLowerCase();
-        if (!state.wordStats[key]) state.wordStats[key] = { seen: 0, misses: 0, lastSeen: 0 };
-        state.wordStats[key].seen++;
-        if (state.currentWordHadMiss) state.wordStats[key].misses++;
-        else if (state.wordStats[key].misses > 0) state.wordStats[key].misses--; // Reward clean review
-        state.wordStats[key].lastSeen = Date.now();
+        if (!item || item.pos === 'rhythm') return;
+        const ws = getWordStats();
+        const key = item.word.toLowerCase();
+        if (!ws[key]) ws[key] = { seen: 0, misses: 0, lastSeen: 0 };
+        ws[key].seen++;
+        if (state.currentWordHadMiss) ws[key].misses++;
+        else if (ws[key].misses > 0) ws[key].misses--;
+        ws[key].lastSeen = Date.now();
       }
 
       function processPracticeInput(pressedCode, typedChar, shiftKey) {
@@ -2250,20 +2143,20 @@
         if (!state.roundStartTime) state.roundStartTime = now;
         const deltaMs = state.lastCharTime ? (now - state.lastCharTime) : 450;
 
-        const expectedSpec = CHAR_TO_SPEC[expected];
+        const expectedSpec = state.charToSpec[expected];
         let isCorrect = false;
-        let pressedRuChar = typedChar;
+        let pressedTargetChar = typedChar;
 
         if (state.prefs.inputMode === 'code') {
-          const k = CODE_TO_KEY[pressedCode];
+          const k = state.codeToKey[pressedCode];
           if (!k) return;
-          if (k.code === 'Space') pressedRuChar = ' ';
-          else if (!k.special) pressedRuChar = shiftKey ? k.ruShift : k.ru;
+          if (k.code === 'Space') pressedTargetChar = ' ';
+          else if (!k.special && k.char) pressedTargetChar = shiftKey ? k.shift : k.char;
           else return;
-          isCorrect = pressedRuChar === expected;
+          isCorrect = pressedTargetChar === expected;
         } else {
           if (!typedChar || typedChar.length !== 1) return;
-          isCorrect = typedChar === expected;
+          isCorrect = stripWordDiacritics(typedChar) === expected;
         }
 
         if (isCorrect) {
@@ -2282,11 +2175,11 @@
           const item = getCurrentItem();
           state.charIndex++;
 
-          if (state.charIndex >= item.ru.length) {
+          if (state.charIndex >= item.word.length) {
             playTone('word');
             recordWordCompletion(item);
-            if (state.prefs.ttsMode === 'onComplete' && item.pos !== '리듬') {
-              speakRussian(item.ru);
+            if (state.prefs.ttsMode === 'onComplete' && item.pos !== 'rhythm') {
+              speakTarget(item.stress || item.word);
             }
             state.itemIndex++;
             state.charIndex = 0;
@@ -2299,7 +2192,7 @@
             }
             if (state.prefs.ttsMode === 'onShow') {
               const nextItem = getCurrentItem();
-              if (nextItem && nextItem.pos !== '리듬') speakRussian(nextItem.ru);
+              if (nextItem && nextItem.pos !== 'rhythm') speakTarget(nextItem.stress || nextItem.word);
             }
           }
 
@@ -2315,7 +2208,7 @@
           saveState();
 
           playTone('err');
-          if (CODE_TO_KEY[pressedCode]) flashKey(pressedCode, 'err');
+          if (state.codeToKey[pressedCode]) flashKey(pressedCode, 'err');
           if (expectedSpec) state.hintRevealedCode = expectedSpec.code;
 
           els.promptChars.classList.remove('shake-prompt');
@@ -2325,17 +2218,20 @@
           renderKeyboardStates();
           updateLiveStats();
 
-          const pressedKeyObj = CODE_TO_KEY[pressedCode];
-          const pressedDesc = pressedKeyObj && !pressedKeyObj.special
-            ? `${pressedKeyObj.qwerty}(${pressedRuChar})`
-            : pressedRuChar;
+          const pressedObj = state.codeToKey[pressedCode];
+          const pressedDesc = pressedObj && !pressedObj.special
+            ? `${getBaseLegend(pressedCode)}(${pressedTargetChar})`
+            : pressedTargetChar;
           const targetDesc = expectedSpec
-            ? `${expectedSpec.shift ? 'Shift+' : ''}${expectedSpec.key.qwerty}(${expected})`
+            ? `${expectedSpec.shift ? 'Shift+' : ''}${getBaseLegend(expectedSpec.code)}(${expected})`
             : expected;
-          const extraHint = state.prefs.inputMode === 'os' && /^[a-zA-Z]$/.test(typedChar)
-            ? ' · OS 입력기를 러시아어(RU)로 전환하세요'
-            : '';
-          els.feedbackLine.innerHTML = `<span style="color:var(--error);font-weight:600;">입력: ${escapeHtml(pressedDesc)} → 정답: ${escapeHtml(targetDesc)} (${expectedSpec ? FINGER_NAMES[expectedSpec.key.fz] : ''})${extraHint}</span>`;
+          const extra = state.prefs.inputMode === 'os' && /^[a-zA-Z]$/.test(typedChar) ? t('fb.switchOs') : '';
+          els.feedbackLine.innerHTML = `<span style="color:var(--error);font-weight:600;">${escapeHtml(t('fb.miss', {
+            pressed: pressedDesc,
+            target: targetDesc,
+            finger: expectedSpec ? t(`finger.${expectedSpec.key.fz}`) : '',
+            extra
+          }))}</span>`;
         }
       }
 
@@ -2357,18 +2253,17 @@
         els.roundSummary.classList.remove('hidden');
         els.roundProgress.style.width = '100%';
 
-        els.summaryHeading.textContent = acc >= 95 ? '완벽에 가까운 감각입니다!' : acc >= 85 ? '손가락이 위치를 익히고 있어요!' : '좋은 워밍업이었어요!';
-        const stageLabel = state.tab === 'vocab' ? getCurrentDeck().title : getCurrentStage().title;
-        els.summarySub.textContent = `${stageLabel} · ${state.queue.length}개 항목 완료`;
+        els.summaryHeading.textContent = acc >= 95 ? t('summary.great') : acc >= 85 ? t('summary.good') : t('summary.warmup');
+        const label = state.tab === 'vocab'
+          ? (getCurrentDeck().customId ? t('deck.customTitle', { name: getCurrentDeck().name }) : t(`deck.${getCurrentDeck().id}.title`))
+          : t(`stage.${getCurrentStage().num <= 6 ? getCurrentStage().num : 'weak'}.title`);
+        els.summarySub.textContent = t('summary.sub', { label, count: state.queue.length });
         els.sumAcc.textContent = `${acc}%`;
         els.sumWpm.textContent = `${wpm} WPM`;
         els.sumStreak.textContent = `${state.roundBestStreak}`;
 
         const roundWeak = Object.entries(state.roundKeyStats)
-          .map(([ch, s]) => {
-            const avgMs = s.hits > 0 ? Math.round(s.totalMs / s.hits) : 2000;
-            return { ch, misses: s.misses, avgMs, score: s.misses * 500 + avgMs };
-          })
+          .map(([ch, s]) => ({ ch, misses: s.misses, avgMs: s.hits > 0 ? Math.round(s.totalMs / s.hits) : 2000, score: s.misses * 500 + (s.hits > 0 ? s.totalMs / s.hits : 2000) }))
           .filter(x => x.misses > 0 || x.avgMs > 950)
           .sort((a, b) => b.score - a.score)
           .slice(0, 6);
@@ -2376,27 +2271,26 @@
         if (roundWeak.length > 0) {
           els.summaryWeakWrap.classList.remove('hidden');
           els.summaryWeakKeys.innerHTML = roundWeak.map(w => {
-            const spec = CHAR_TO_SPEC[w.ch];
-            const qw = spec ? spec.key.qwerty : '';
+            const spec = state.charToSpec[w.ch];
+            const baseKey = spec ? getBaseLegend(spec.code) : '';
             return `<span class="weak-chip">
-              <strong class="font-mono" style="color:var(--foreground);">${w.ch.toUpperCase()}</strong>
-              <span class="font-mono" style="color:var(--muted-foreground);">(${qw})</span>
-              ${w.misses > 0 ? `<span style="color:var(--error);">오타 ${w.misses}</span>` : `<span style="color:var(--warning);">${w.avgMs}ms</span>`}
+              <strong class="font-mono" style="color:var(--foreground);">${escapeHtml(w.ch === 'ς' ? 'ς' : w.ch.toUpperCase())}</strong>
+              <span class="font-mono" style="color:var(--muted-foreground);">(${escapeHtml(baseKey)})</span>
+              ${w.misses > 0 ? `<span style="color:var(--error);">${escapeHtml(t('summary.missCount', { count: w.misses }))}</span>` : `<span style="color:var(--warning);">${w.avgMs}ms</span>`}
             </span>`;
           }).join('');
         } else {
           els.summaryWeakWrap.classList.add('hidden');
         }
 
-        const stageIdx = CURRICULUM_STAGES.findIndex(s => s.id === state.stageId);
-        const hasNextStage = state.tab === 'curriculum' && stageIdx >= 0 && stageIdx < 5;
-        els.btnNextStage.classList.toggle('hidden', !hasNextStage);
+        const stageIdx = state.layout.stages.findIndex(s => s.id === state.stageId);
+        els.btnNextStage.classList.toggle('hidden', !(state.tab === 'curriculum' && stageIdx >= 0 && stageIdx < 5));
 
         updateLiveStats();
         renderKeyboardStates();
       }
 
-      // Free-type helpers & double-input suppression guard
+      // Free-type handlers with double-input suppression guard
       let suppressFreeInputUntil = 0;
       let expectedFreeValue = '';
       let expectedFreePos = 0;
@@ -2408,7 +2302,7 @@
         textarea.value = val.slice(0, start) + text + val.slice(end);
         textarea.selectionStart = textarea.selectionEnd = start + text.length;
         textarea.focus();
-        els.freeCharCount.textContent = `${textarea.value.length}자`;
+        els.freeCharCount.textContent = t('free.charCount', { count: textarea.value.length });
       }
 
       function deleteAtCursor(textarea) {
@@ -2423,21 +2317,20 @@
           textarea.selectionStart = textarea.selectionEnd = start - 1;
         }
         textarea.focus();
-        els.freeCharCount.textContent = `${textarea.value.length}자`;
+        els.freeCharCount.textContent = t('free.charCount', { count: textarea.value.length });
       }
 
       els.freetypeInput.addEventListener('keydown', (e) => {
         if (state.tab !== 'freetype' || state.prefs.inputMode !== 'code') return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (keyElMap[e.code]) keyElMap[e.code].classList.add('is-pressed');
-
-        const k = CODE_TO_KEY[e.code];
-        if (k && !k.special) {
+        const k = state.codeToKey[e.code];
+        if (k && !k.special && k.char) {
           e.preventDefault();
           e.stopPropagation();
           const capsOn = typeof e.getModifierState === 'function' && e.getModifierState('CapsLock');
           const effectiveShift = (k.isLetter && capsOn) ? !e.shiftKey : e.shiftKey;
-          const ch = effectiveShift ? k.ruShift : k.ru;
+          const ch = effectiveShift ? k.shift : k.char;
           insertAtCursor(els.freetypeInput, ch);
           expectedFreeValue = els.freetypeInput.value;
           expectedFreePos = els.freetypeInput.selectionStart;
@@ -2478,7 +2371,7 @@
         if (e.code === 'Tab') {
           e.preventDefault();
           const item = getCurrentItem();
-          if (item) speakRussian(item.ru);
+          if (item) speakTarget(item.stress || item.word);
           flashKey('Tab', 'ok');
           return;
         }
@@ -2495,14 +2388,14 @@
           return;
         }
 
-        const k = CODE_TO_KEY[e.code];
-        if (k && !k.special) {
+        const k = state.codeToKey[e.code];
+        if (k && !k.special && k.char) {
           e.preventDefault();
           const capsOn = typeof e.getModifierState === 'function' && e.getModifierState('CapsLock');
           const effectiveShift = (k.isLetter && capsOn) ? !e.shiftKey : e.shiftKey;
           processPracticeInput(e.code, e.key, effectiveShift);
           if (capsOn && els.feedbackLine.textContent === '') {
-            els.feedbackLine.innerHTML = '<span style="color:var(--warning);font-weight:600;">CapsLock이 켜져 있습니다. 대소문자 입력에 주의하세요.</span>';
+            els.feedbackLine.innerHTML = `<span style="color:var(--warning);font-weight:600;">${escapeHtml(t('fb.capsOn'))}</span>`;
           }
         }
       });
@@ -2512,20 +2405,11 @@
       });
 
       // ============================================================
-      // 10. UI Rendering Functions
+      // 11. UI Rendering
       // ============================================================
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
       function renderTabsAndControls() {
         els.tabs.forEach(btn => {
-          const active = btn.dataset.tab === state.tab;
-          btn.className = active ? 'tab-btn btn-pill is-active' : 'tab-btn btn-pill';
+          btn.className = btn.dataset.tab === state.tab ? 'tab-btn btn-pill is-active' : 'tab-btn btn-pill';
         });
 
         const isPractice = state.tab === 'curriculum' || state.tab === 'vocab';
@@ -2542,15 +2426,19 @@
         const isStage6 = state.tab === 'curriculum' && state.stageId === 'stage6';
         els.selLevel.classList.toggle('hidden', isCustomDeck || isStage6);
         els.selPos.classList.toggle('hidden', state.tab !== 'vocab' || isCustomDeck);
-        els.warmupWrap.classList.toggle('hidden', state.tab !== 'curriculum' || state.stageId === 'stage6' || state.stageId === 'weak');
+        const curStage = getCurrentStage();
+        els.warmupWrap.classList.toggle('hidden', state.tab !== 'curriculum' || !curStage.warmups || curStage.warmups.length === 0);
+        els.stressToggleWrap.classList.toggle('hidden', !state.layout.hasDiacritics);
 
         els.fadeBtns.forEach(btn => {
-          const active = btn.dataset.fade === state.prefs.fadeMode;
-          btn.className = active ? 'fade-btn btn-pill is-active' : 'fade-btn btn-pill';
+          btn.className = btn.dataset.fade === state.prefs.fadeMode ? 'fade-btn btn-pill is-active' : 'fade-btn btn-pill';
         });
 
-        els.btnSound.textContent = state.prefs.sound ? '효과음 ON' : '효과음 OFF';
-        els.btnInputMode.textContent = state.prefs.inputMode === 'code' ? 'QWERTY 시뮬레이션' : 'OS 러시아어 입력기';
+        els.btnSound.textContent = state.prefs.sound ? t('btn.soundOn') : t('btn.soundOff');
+        els.btnInputMode.textContent = state.prefs.inputMode === 'code' ? t('btn.simMode') : t('btn.osMode');
+        els.selTargetLayout.value = state.prefs.layoutId;
+        els.selUiLang.value = state.prefs.uiLang;
+        els.selBaseKb.value = state.prefs.baseKb;
         els.chkZones.checked = state.prefs.zones;
         els.chkHeatmap.checked = state.prefs.heatmap;
         els.chkWarmup.checked = state.prefs.warmup;
@@ -2562,57 +2450,70 @@
 
         els.virtualKeyboard.classList.toggle('kb-zones', state.prefs.zones && !state.prefs.heatmap);
         els.virtualKeyboard.classList.toggle('kb-heatmap', state.prefs.heatmap);
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        els.btnTheme.textContent = isDark ? t('btn.themeLight') : t('btn.themeDark');
       }
 
       function renderSelectorStrip() {
         els.selectorStrip.innerHTML = '';
-        const list = state.tab === 'vocab' ? getAllDecks() : CURRICULUM_STAGES;
-        const activeId = state.tab === 'vocab' ? state.deckId : state.stageId;
-
-        for (const entry of list) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const active = entry.id === activeId;
-          btn.className = active ? 'stage-pill is-active' : 'stage-pill';
-
-          let countLabel = '';
-          if (state.tab === 'vocab') {
-            const cnt = entry.customId
-              ? entry.items.length
-              : (entry.id === 'all' ? MASTER_WORDS.length : MASTER_WORDS.filter(w => w.tags.includes(entry.id)).length);
-            countLabel = `<span class="pill-count">${cnt}</span>`;
-          } else if (entry.num <= 5) {
-            const cnt = MASTER_WORDS.filter(w => w.stage <= entry.num).length;
-            countLabel = `<span class="pill-count">${cnt}</span>`;
-          } else if (entry.id === 'stage6') {
-            countLabel = `<span class="pill-count">${MASTER_SENTENCES.length}</span>`;
+        if (state.tab === 'vocab') {
+          const decks = getAllDecks();
+          for (const d of decks) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = d.id === state.deckId ? 'stage-pill is-active' : 'stage-pill';
+            const label = d.customId ? `★ ${d.name}` : t(`deck.${d.id}.short`);
+            btn.innerHTML = `${escapeHtml(label)}<span class="pill-count">${d.count}</span>`;
+            btn.addEventListener('click', () => {
+              state.deckId = d.id;
+              btn.blur();
+              renderTabsAndControls();
+              renderSelectorStrip();
+              startRound();
+            });
+            els.selectorStrip.appendChild(btn);
           }
-
-          btn.innerHTML = `${escapeHtml(entry.short)}${countLabel}`;
-          btn.addEventListener('click', () => {
-            if (state.tab === 'vocab') state.deckId = entry.id;
-            else state.stageId = entry.id;
-            btn.blur();
-            renderTabsAndControls();
-            renderSelectorStrip();
-            startRound();
-          });
-          els.selectorStrip.appendChild(btn);
+        } else {
+          for (const st of state.layout.stages) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = st.id === state.stageId ? 'stage-pill is-active' : 'stage-pill';
+            const label = t(`stage.${st.num <= 6 ? st.num : 'weak'}.short`);
+            let cnt = '';
+            if (st.num <= 5) cnt = `<span class="pill-count">${state.activeWords.filter(w => w.stage <= st.num).length}</span>`;
+            else if (st.id === 'stage6') cnt = `<span class="pill-count">${state.activeSentences.length}</span>`;
+            btn.innerHTML = `${escapeHtml(label)}${cnt}`;
+            btn.addEventListener('click', () => {
+              state.stageId = st.id;
+              btn.blur();
+              renderTabsAndControls();
+              renderSelectorStrip();
+              startRound();
+            });
+            els.selectorStrip.appendChild(btn);
+          }
         }
       }
 
       function renderPracticeHeader() {
+        setPoolBadge(state.lastPoolCount, state.lastPoolKind);
         if (state.tab === 'vocab') {
           const deck = getCurrentDeck();
-          els.stageTitle.textContent = deck.title;
-          els.stageDesc.textContent = deck.desc;
+          if (deck.customId) {
+            els.stageTitle.textContent = t('deck.customTitle', { name: deck.name });
+            els.stageDesc.textContent = t('deck.customDesc', { count: deck.count });
+          } else {
+            els.stageTitle.textContent = t(`deck.${deck.id}.title`);
+            els.stageDesc.textContent = t(`deck.${deck.id}.desc`);
+          }
         } else {
           const st = getCurrentStage();
-          els.stageTitle.textContent = st.title;
+          els.stageTitle.textContent = t(`stage.${st.num <= 6 ? st.num : 'weak'}.title`);
           if (st.id === 'weak') {
-            els.stageDesc.textContent = `집중 대상 키: ${state.activeWeakTargets.map(c => c.toUpperCase()).join(' ')}`;
+            els.stageDesc.textContent = t('stage.weak.targets', { keys: state.activeWeakTargets.map(c => c === 'ς' ? 'ς' : c.toUpperCase()).join(' ') });
           } else {
-            els.stageDesc.textContent = st.desc;
+            els.stageDesc.textContent = t(st.descKey);
           }
         }
       }
@@ -2620,28 +2521,41 @@
       function renderPrompt(isErrorFlash = false) {
         const item = getCurrentItem();
         if (!item) {
-          els.wordMeaning.textContent = '단어가 없습니다';
+          els.wordMeaning.textContent = t('prompt.empty');
           els.wordPron.textContent = '';
+          els.wordLevelPos.textContent = '';
           els.promptChars.textContent = '';
           return;
         }
 
-        els.wordMeaning.textContent = item.ko;
-        els.wordPron.textContent = `[${item.pron}]`;
-        els.wordLevelPos.textContent = [item.level, item.pos].filter(Boolean).join(' · ');
+        // Refresh meaning/pron live from active UI locale if this is a master word
+        if (item.pos !== 'custom' && item.pos !== 'rhythm' && item.pos !== 'sentence') {
+          const loc = window.TARGET_LOCS && window.TARGET_LOCS[`${state.layout.langCode}:${state.prefs.uiLang}`];
+          if (loc) {
+            const k = item.word.toLowerCase();
+            item.mean = loc.meanings[k] ?? '';
+            item.pron = loc.prons[k] ?? '';
+          }
+        }
 
-        const ws = state.wordStats[item.ru.toLowerCase()];
-        if (item.pos === '리듬') els.wordStatusTag.textContent = '자리 리듬';
-        else if (!ws || ws.seen === 0) els.wordStatusTag.textContent = '새 단어';
-        else if (ws.misses > 0) els.wordStatusTag.textContent = `복습 (오타 ${ws.misses})`;
-        else els.wordStatusTag.textContent = `${ws.seen}회 연습`;
+        const isImmersion = !item.mean && state.layout.langCode === state.prefs.uiLang;
+        els.wordMeaning.textContent = isImmersion ? t('status.immersion') : item.mean;
+        els.wordPron.textContent = item.pron ? `[${item.pron}]` : '';
+        els.wordPron.classList.toggle('hidden', !item.pron);
+
+        const posLabel = item.pos ? t(`pos.${item.pos}`) : '';
+        els.wordLevelPos.textContent = [item.level, posLabel].filter(Boolean).join(' · ');
+
+        const ws = getWordStats()[item.word.toLowerCase()];
+        if (item.pos === 'rhythm') els.wordStatusTag.textContent = t('status.rhythm');
+        else if (!ws || ws.seen === 0) els.wordStatusTag.textContent = t('status.newWord');
+        else if (ws.misses > 0) els.wordStatusTag.textContent = t('status.review', { count: ws.misses });
+        else els.wordStatusTag.textContent = t('status.practiced', { count: ws.seen });
 
         els.roundCounter.textContent = `${Math.min(state.itemIndex + 1, state.queue.length)} / ${state.queue.length}`;
-        const pct = Math.round((state.itemIndex / Math.max(1, state.queue.length)) * 100);
-        els.roundProgress.style.width = `${pct}%`;
+        els.roundProgress.style.width = `${Math.round((state.itemIndex / Math.max(1, state.queue.length)) * 100)}%`;
 
-        // Render characters with optional stress mark aligned 1-to-1 with ru characters
-        const glyphs = buildDisplayGlyphs(item, state.prefs.stress);
+        const glyphs = buildDisplayGlyphs(item, state.prefs.stress && state.layout.hasDiacritics);
         let html = '';
         for (let i = 0; i < glyphs.length; i++) {
           const g = glyphs[i];
@@ -2651,43 +2565,49 @@
           else html += `<span class="char-todo">${display}</span>`;
         }
         els.promptChars.innerHTML = html;
+        els.promptChars.dir = state.layout.dir || 'ltr';
 
         const upcoming = state.queue.slice(state.itemIndex + 1, state.itemIndex + 5);
         if (upcoming.length > 0) {
-          els.queueRow.innerHTML = `<span>다음:</span>` +
+          const loc = window.TARGET_LOCS && window.TARGET_LOCS[`${state.layout.langCode}:${state.prefs.uiLang}`];
+          els.queueRow.innerHTML = `<span>${escapeHtml(t('queue.next'))}</span>` +
             upcoming.map(u => {
-              const txt = state.prefs.stress && u.stress ? u.stress : u.ru;
-              return `<span class="font-mono">${escapeHtml(txt)} <span style="opacity:0.7;">(${escapeHtml(u.ko)})</span></span>`;
+              const txt = state.prefs.stress && u.stress ? u.stress : u.word;
+              const mean = (u.pos !== 'custom' && u.pos !== 'rhythm' && u.pos !== 'sentence' && loc)
+                ? (loc.meanings[u.word.toLowerCase()] || '')
+                : (u.mean || '');
+              return `<span class="font-mono">${escapeHtml(txt)}${mean ? ` <span style="opacity:0.7;">(${escapeHtml(mean)})</span>` : ''}</span>`;
             }).join('');
         } else {
-          els.queueRow.innerHTML = '<span>마지막 항목입니다!</span>';
+          els.queueRow.innerHTML = `<span>${escapeHtml(t('queue.last'))}</span>`;
         }
       }
 
       function renderKeyboardStates() {
         const expected = (state.tab === 'freetype' || state.tab === 'custom') ? null : getExpectedChar();
-        const targetSpec = expected ? CHAR_TO_SPEC[expected] : null;
-        const unlocked = state.tab === 'curriculum' ? getCurrentStage().unlocked : null;
+        const targetSpec = expected ? state.charToSpec[expected] : null;
+        const unlocked = state.tab === 'curriculum' ? state.stageUnlockedMap[state.stageId] : null;
         const fade = state.prefs.fadeMode;
 
         if (state.tab === 'freetype') {
-          els.fingerCue.textContent = '자유 입력 모드 · 홈: F(А) J(О)';
+          els.fingerCue.textContent = t('kb.cueFree', { base: getBaseKbShortName() });
         } else if (targetSpec) {
-          const finger = FINGER_NAMES[targetSpec.key.fz];
+          const finger = t(`finger.${targetSpec.key.fz}`);
           if (fade === 'blind' && state.hintRevealedCode !== targetSpec.code) {
-            els.fingerCue.textContent = `블라인드 · ${finger} (${targetSpec.shift ? 'Shift + ' : ''}위치 기억)`;
+            els.fingerCue.textContent = t('kb.cueBlind', { finger, shift: targetSpec.shift ? 'Shift + ' : '' });
           } else if (targetSpec.code === 'Space') {
-            els.fingerCue.textContent = '다음: 스페이스바 (엄지)';
+            els.fingerCue.textContent = t('kb.cueSpace');
           } else {
-            const label = targetSpec.shift ? `Shift + ${targetSpec.key.qwerty}` : targetSpec.key.qwerty;
-            const ruChar = targetSpec.shift ? targetSpec.key.ruShift : targetSpec.key.ru.toUpperCase();
-            els.fingerCue.textContent = `다음: ${finger} · ${label} → ${ruChar}`;
+            const baseKey = getBaseLegend(targetSpec.code);
+            const label = targetSpec.shift ? `Shift + ${baseKey}` : baseKey;
+            const charDisp = targetSpec.shift ? targetSpec.key.shift : (targetSpec.key.char === 'ς' ? 'ς' : targetSpec.key.char.toUpperCase());
+            els.fingerCue.textContent = t('kb.cueNext', { finger, label, char: charDisp });
           }
         } else {
-          els.fingerCue.textContent = '라운드 완료!';
+          els.fingerCue.textContent = t('kb.cueDone');
         }
 
-        for (const row of KEYBOARD_ROWS) {
+        for (const row of state.layout.rows) {
           for (const k of row) {
             const el = keyElMap[k.code];
             if (!el) continue;
@@ -2698,20 +2618,20 @@
               'hm-mastered', 'hm-learning', 'hm-weak'
             );
 
-            if (unlocked && k.isLetter && !unlocked.has(k.ru)) el.classList.add('is-locked');
+            if (unlocked && k.isLetter && !unlocked.has(k.char)) el.classList.add('is-locked');
 
             if (state.prefs.heatmap && k.isLetter) {
-              const m = getKeyMetrics(k.ru);
+              const m = getKeyMetrics(k.char);
               if (m.level === 'mastered') el.classList.add('hm-mastered');
               else if (m.level === 'learning') el.classList.add('hm-learning');
               else if (m.level === 'weak') el.classList.add('hm-weak');
             }
 
             if (!k.special) {
-              if (fade === 'cyrillic') el.classList.add('hide-qwerty');
+              if (fade === 'target') el.classList.add('hide-qwerty');
               else if (fade === 'ghost') {
                 el.classList.add('hide-qwerty');
-                if (getKeyMetrics(k.ru).level === 'mastered') el.classList.add('hide-ru');
+                if (getKeyMetrics(k.char).level === 'mastered') el.classList.add('hide-ru');
               } else if (fade === 'blind') {
                 el.classList.add('hide-qwerty', 'hide-ru');
               }
@@ -2742,19 +2662,19 @@
         }
         els.statAcc.textContent = `${acc}%`;
         els.statWpm.textContent = `${wpm} WPM`;
-        els.statStreak.textContent = `${state.roundStreak}연속`;
-        els.statMastered.textContent = `${countMasteredLetters()}/33`;
-        els.statSeenWords.textContent = `${countSeenWords()}단어`;
+        els.statStreak.textContent = t('kpi.streak', { count: state.roundStreak });
+        els.statMastered.textContent = `${countMasteredLetters()}/${state.letterList.length}`;
+        els.statSeenWords.textContent = t('kpi.seenWords', { count: countSeenWords() });
       }
 
       // ============================================================
-      // 11. Custom Vocabulary Importer & Manager UI
+      // 12. Custom Vocabulary Importer & Stats Modal
       // ============================================================
       function updateCustomImportPreview() {
         const raw = els.customRawInput.value;
         if (!raw.trim()) {
           state.lastParsedImport = { items: [], skipped: [] };
-          els.customParseStatus.textContent = '지원 구분자: 탭(Anki/엑셀), 쉼표(CSV), 세미콜론(;), 하이픈( - ) · 강세 기호 자동 인식';
+          els.customParseStatus.textContent = t('custom.hint');
           els.customPreviewWrap.classList.add('hidden');
           els.btnCustomSave.disabled = true;
           return;
@@ -2762,22 +2682,20 @@
         const parsed = parseCustomVocabText(raw);
         state.lastParsedImport = parsed;
         els.btnCustomSave.disabled = parsed.items.length === 0;
-
-        const skipMsg = parsed.skipped.length > 0 ? ` · 제외 ${parsed.skipped.length}줄` : '';
-        els.customParseStatus.innerHTML = `<strong style="color:var(--primary);">인식된 단어 ${parsed.items.length}개</strong>${skipMsg}`;
+        const skipMsg = parsed.skipped.length > 0 ? t('custom.skippedCount', { count: parsed.skipped.length }) : '';
+        els.customParseStatus.innerHTML = `<strong style="color:var(--primary);">${escapeHtml(t('custom.parsedCount', { count: parsed.items.length }))}</strong>${escapeHtml(skipMsg)}`;
 
         if (parsed.items.length > 0) {
           els.customPreviewWrap.classList.remove('hidden');
-          const preview = parsed.items.slice(0, 6);
-          els.customPreviewBody.innerHTML = preview.map(it => `
+          els.customPreviewBody.innerHTML = parsed.items.slice(0, 6).map(it => `
             <tr>
               <td class="font-mono" style="font-weight:600;">${escapeHtml(it.stress)}</td>
-              <td>${escapeHtml(it.ko)}</td>
+              <td>${escapeHtml(it.mean)}</td>
               <td style="color:var(--muted-foreground);">[${escapeHtml(it.pron)}]</td>
-              <td class="font-mono" style="color:var(--muted-foreground);">${it.stage}단계</td>
+              <td class="font-mono" style="color:var(--muted-foreground);">${escapeHtml(t('custom.stageNum', { num: it.stage }))}</td>
             </tr>
           `).join('') + (parsed.items.length > 6
-            ? `<tr><td colspan="4" style="color:var(--muted-foreground);text-align:center;">외 ${parsed.items.length - 6}개 단어 더 있음</td></tr>`
+            ? `<tr><td colspan="4" style="color:var(--muted-foreground);text-align:center;">${escapeHtml(t('custom.moreRows', { count: parsed.items.length - 6 }))}</td></tr>`
             : '');
         } else {
           els.customPreviewWrap.classList.add('hidden');
@@ -2785,21 +2703,21 @@
       }
 
       function renderCustomDeckList() {
-        if (state.customDecks.length === 0) {
-          els.customDeckList.innerHTML = `<div style="padding:18px;border:1px dashed var(--border);border-radius:12px;text-align:center;font-size:12px;color:var(--muted-foreground);">아직 저장된 커스텀 단어장이 없습니다.<br/>왼쪽에서 Anki·CSV 단어장을 붙여넣어 추가해 보세요.</div>`;
+        const decks = getCustomDecks();
+        if (decks.length === 0) {
+          els.customDeckList.innerHTML = `<div style="padding:18px;border:1px dashed var(--border);border-radius:12px;text-align:center;font-size:12px;color:var(--muted-foreground);white-space:pre-line;">${escapeHtml(t('custom.emptyList'))}</div>`;
           return;
         }
-
-        els.customDeckList.innerHTML = state.customDecks.map(deck => `
+        els.customDeckList.innerHTML = decks.map(deck => `
           <div class="deck-item-card">
             <div class="min-w-0">
               <div class="truncate" style="font-size:13px;font-weight:600;color:var(--foreground);">${escapeHtml(deck.name)}</div>
-              <div style="font-size:12px;color:var(--muted-foreground);">${deck.items.length}단어</div>
+              <div style="font-size:12px;color:var(--muted-foreground);">${escapeHtml(t('custom.wordCount', { count: deck.items.length }))}</div>
             </div>
             <div class="btn-row" style="flex-shrink:0;">
-              <button type="button" class="btn-primary custom-practice-btn" data-id="${escapeHtml(deck.id)}" style="padding:5px 10px;">연습</button>
+              <button type="button" class="btn-primary custom-practice-btn" data-id="${escapeHtml(deck.id)}" style="padding:5px 10px;">${escapeHtml(t('custom.practiceBtn'))}</button>
               <button type="button" class="btn-outline-bg custom-export-btn" data-id="${escapeHtml(deck.id)}" style="padding:5px 8px;">TSV</button>
-              <button type="button" class="btn-danger-outline custom-delete-btn" data-id="${escapeHtml(deck.id)}" style="padding:5px 8px;">삭제</button>
+              <button type="button" class="btn-danger-outline custom-delete-btn" data-id="${escapeHtml(deck.id)}" style="padding:5px 8px;">${escapeHtml(t('custom.deleteBtn'))}</button>
             </div>
           </div>
         `).join('');
@@ -2813,12 +2731,11 @@
             startRound();
           });
         });
-
         els.customDeckList.querySelectorAll('.custom-export-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            const deck = state.customDecks.find(d => d.id === btn.dataset.id);
+            const deck = getCustomDecks().find(d => d.id === btn.dataset.id);
             if (!deck) return;
-            const tsv = 'ru\tstress\tko\tpron\n' + deck.items.map(i => `${i.ru}\t${i.stress}\t${i.ko}\t${i.pron}`).join('\n');
+            const tsv = 'word\tstress\tmeaning\tpron\n' + deck.items.map(i => `${i.word}\t${i.stress}\t${i.mean}\t${i.pron}`).join('\n');
             const blob = new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -2828,11 +2745,10 @@
             URL.revokeObjectURL(url);
           });
         });
-
         els.customDeckList.querySelectorAll('.custom-delete-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            state.customDecks = state.customDecks.filter(d => d.id !== id);
+            state.customDecksByLayout[state.prefs.layoutId] = getCustomDecks().filter(d => d.id !== id);
             if (state.deckId === `custom:${id}`) state.deckId = 'all';
             saveState();
             renderCustomDeckList();
@@ -2840,64 +2756,54 @@
         });
       }
 
-      // ============================================================
-      // 12. Stats Modal
-      // ============================================================
       function openStatsModal() {
-        detectRussianVoice();
+        updateTtsVoiceInfo();
+        els.statsModalTitle.textContent = t('stats.title', { layout: t(`layout.${state.prefs.layoutId}`) });
+        const ks = getKeyStats();
         let mastered = 0, totalAttempts = 0, totalHits = 0;
-        for (const ch of ALL_CYRILLIC_LETTERS) {
-          const st = state.keyStats[ch];
+        for (const ch of state.letterList) {
+          const st = ks[ch];
           if (st) { totalAttempts += st.attempts; totalHits += st.hits; }
           if (getKeyMetrics(ch).level === 'mastered') mastered++;
         }
         const overallAcc = totalAttempts > 0 ? Math.round((totalHits / totalAttempts) * 100) : 0;
-        const seenCount = countSeenWords();
 
         els.statsSummaryRow.innerHTML = `
           <div class="summary-stat" style="text-align:center;">
-            <div class="kpi-label">마스터한 키</div>
-            <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${mastered} / 33</div>
+            <div class="kpi-label">${escapeHtml(t('stats.masteredKeys'))}</div>
+            <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${mastered} / ${state.letterList.length}</div>
           </div>
           <div class="summary-stat" style="text-align:center;">
-            <div class="kpi-label">경험한 단어</div>
-            <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${seenCount} / ${MASTER_WORDS.length}</div>
+            <div class="kpi-label">${escapeHtml(t('stats.seenWords'))}</div>
+            <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${countSeenWords()} / ${state.activeWords.length}</div>
           </div>
           <div class="summary-stat" style="text-align:center;">
-            <div class="kpi-label">누적 정확도</div>
+            <div class="kpi-label">${escapeHtml(t('stats.overallAcc'))}</div>
             <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${totalAttempts > 0 ? overallAcc + '%' : '-'}</div>
           </div>
           <div class="summary-stat" style="text-align:center;">
-            <div class="kpi-label">누적 타건 수</div>
+            <div class="kpi-label">${escapeHtml(t('stats.totalHits'))}</div>
             <div class="kpi-value font-mono tabular-nums" style="margin-top:4px;">${totalAttempts}</div>
           </div>
         `;
 
-        const ruOrder = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'.split('');
-        els.statsKeyGrid.innerHTML = ruOrder.map(ch => {
+        els.statsKeyGrid.innerHTML = state.layout.alphabetOrder.map(ch => {
           const m = getKeyMetrics(ch);
-          const spec = CHAR_TO_SPEC[ch];
-          const qw = spec ? spec.key.qwerty : '';
+          const spec = state.charToSpec[ch];
+          const base = spec ? getBaseLegend(spec.code) : '';
           let badgeColor = 'var(--muted-foreground)';
           let bgStyle = 'var(--background)';
-          if (m.level === 'mastered') {
-            badgeColor = 'var(--success)';
-            bgStyle = 'color-mix(in srgb, var(--success) 16%, var(--background))';
-          } else if (m.level === 'weak') {
-            badgeColor = 'var(--error)';
-            bgStyle = 'color-mix(in srgb, var(--error) 16%, var(--background))';
-          } else if (m.level === 'learning') {
-            badgeColor = 'var(--warning)';
-            bgStyle = 'color-mix(in srgb, var(--warning) 14%, var(--background))';
-          }
+          if (m.level === 'mastered') { badgeColor = 'var(--success)'; bgStyle = 'color-mix(in srgb, var(--success) 16%, var(--background))'; }
+          else if (m.level === 'weak') { badgeColor = 'var(--error)'; bgStyle = 'color-mix(in srgb, var(--error) 16%, var(--background))'; }
+          else if (m.level === 'learning') { badgeColor = 'var(--warning)'; bgStyle = 'color-mix(in srgb, var(--warning) 14%, var(--background))'; }
           return `
             <div class="stat-key-card" style="background:${bgStyle};">
               <div class="stat-key-top font-mono">
-                <span>${qw}</span>
+                <span>${escapeHtml(base)}</span>
                 <span style="color:${badgeColor};font-weight:600;">${m.attempts > 0 ? Math.round(m.acc * 100) + '%' : '-'}</span>
               </div>
-              <div class="stat-key-char font-mono">${ch.toUpperCase()}</div>
-              <div class="stat-key-ms font-mono">${m.avgMs ? m.avgMs + 'ms' : '미학습'}</div>
+              <div class="stat-key-char font-mono">${escapeHtml(ch === 'ς' ? 'ς' : ch.toUpperCase())}</div>
+              <div class="stat-key-ms font-mono">${m.avgMs ? m.avgMs + 'ms' : escapeHtml(t('stats.unpracticed'))}</div>
             </div>
           `;
         }).join('');
@@ -2908,8 +2814,67 @@
       function closeStatsModal() { els.statsModal.classList.add('hidden'); }
 
       // ============================================================
-      // 13. Wire Events & Initialize
+      // 13. Switch Target Layout / UI Language Seamlessly
       // ============================================================
+      async function switchTargetLayout(layoutId) {
+        state.prefs.layoutId = layoutId;
+        state.stageId = 'stage1';
+        state.deckId = 'all';
+        saveState();
+
+        const layoutObj = await ensurePacksLoaded(layoutId, state.prefs.uiLang);
+        compileActiveLayout(layoutObj);
+        hydrateTargetWords();
+        applyStaticI18n();
+        buildKeyboard();
+        renderTabsAndControls();
+        renderSelectorStrip();
+        renderCustomDeckList();
+        if (state.tab === 'curriculum' || state.tab === 'vocab') startRound();
+        else renderKeyboardStates();
+      }
+
+      async function switchUiLanguage(uiLang) {
+        state.prefs.uiLang = uiLang;
+        saveState();
+
+        await ensurePacksLoaded(state.prefs.layoutId, uiLang);
+        hydrateTargetWords();
+        applyStaticI18n();
+        renderTabsAndControls();
+        renderSelectorStrip();
+        renderPracticeHeader();
+        renderCustomDeckList();
+        if (!state.roundDone && (state.tab === 'curriculum' || state.tab === 'vocab')) {
+          renderPrompt();
+        }
+        renderKeyboardStates();
+        updateLiveStats();
+      }
+
+      // ============================================================
+      // 14. Wire Event Listeners & Boot
+      // ============================================================
+      els.selTargetLayout.addEventListener('change', () => {
+        const next = els.selTargetLayout.value;
+        els.selTargetLayout.blur();
+        switchTargetLayout(next);
+      });
+
+      els.selUiLang.addEventListener('change', () => {
+        const next = els.selUiLang.value;
+        els.selUiLang.blur();
+        switchUiLanguage(next);
+      });
+
+      els.selBaseKb.addEventListener('change', () => {
+        state.prefs.baseKb = els.selBaseKb.value;
+        els.selBaseKb.blur();
+        saveState();
+        buildKeyboard();
+        renderKeyboardStates();
+      });
+
       els.tabs.forEach(btn => {
         btn.addEventListener('click', () => {
           state.tab = btn.dataset.tab;
@@ -2940,21 +2905,13 @@
         });
       });
 
-      els.btnSound.addEventListener('click', () => {
-        state.prefs.sound = !state.prefs.sound;
-        els.btnSound.blur();
-        saveState();
-        renderTabsAndControls();
-      });
-
+      els.btnSound.addEventListener('click', () => { state.prefs.sound = !state.prefs.sound; els.btnSound.blur(); saveState(); renderTabsAndControls(); });
       els.btnInputMode.addEventListener('click', () => {
         state.prefs.inputMode = state.prefs.inputMode === 'code' ? 'os' : 'code';
         els.btnInputMode.blur();
         saveState();
         renderTabsAndControls();
-        els.feedbackLine.textContent = state.prefs.inputMode === 'code'
-          ? '물리 키(QWERTY) 시뮬레이션 모드: 한/영/러 어떤 입력기에서도 바로 연습됩니다.'
-          : 'OS 러시아어 입력기 모드: 기기 키보드를 러시아어(RU)로 전환한 뒤 입력해 주세요.';
+        els.feedbackLine.textContent = state.prefs.inputMode === 'code' ? t('fb.simExplain') : t('fb.osExplain');
       });
 
       els.chkZones.addEventListener('change', () => { state.prefs.zones = els.chkZones.checked; els.chkZones.blur(); saveState(); renderTabsAndControls(); });
@@ -2966,8 +2923,8 @@
       els.selLevel.addEventListener('change', () => { state.prefs.levelFilter = els.selLevel.value; els.selLevel.blur(); saveState(); startRound(); });
       els.selPos.addEventListener('change', () => { state.prefs.posFilter = els.selPos.value; els.selPos.blur(); saveState(); startRound(); });
 
-      els.btnSpeak.addEventListener('click', () => { els.btnSpeak.blur(); const item = getCurrentItem(); if (item) speakRussian(item.ru, 0.92); });
-      els.btnSpeakSlow.addEventListener('click', () => { els.btnSpeakSlow.blur(); const item = getCurrentItem(); if (item) speakRussian(item.ru, 0.68); });
+      els.btnSpeak.addEventListener('click', () => { els.btnSpeak.blur(); const it = getCurrentItem(); if (it) speakTarget(it.stress || it.word, 0.92); });
+      els.btnSpeakSlow.addEventListener('click', () => { els.btnSpeakSlow.blur(); const it = getCurrentItem(); if (it) speakTarget(it.stress || it.word, 0.68); });
       els.btnSkip.addEventListener('click', () => {
         els.btnSkip.blur();
         if (state.roundDone) return;
@@ -2979,67 +2936,50 @@
       });
 
       els.btnNextRound.addEventListener('click', () => startRound());
-      els.btnDrillWeak.addEventListener('click', () => {
-        state.tab = 'curriculum';
-        state.stageId = 'weak';
-        renderTabsAndControls();
-        renderSelectorStrip();
-        startRound();
-      });
+      els.btnDrillWeak.addEventListener('click', () => { state.tab = 'curriculum'; state.stageId = 'weak'; renderTabsAndControls(); renderSelectorStrip(); startRound(); });
       els.btnNextStage.addEventListener('click', () => {
-        const idx = CURRICULUM_STAGES.findIndex(s => s.id === state.stageId);
+        const idx = state.layout.stages.findIndex(s => s.id === state.stageId);
         if (idx >= 0 && idx < 5) {
-          state.stageId = CURRICULUM_STAGES[idx + 1].id;
+          state.stageId = state.layout.stages[idx + 1].id;
           renderTabsAndControls();
           renderSelectorStrip();
           startRound();
         }
       });
 
-      // Custom Vocab Importer events
+      // Custom importer
       els.customRawInput.addEventListener('input', updateCustomImportPreview);
       els.customFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (!els.customDeckName.value.trim()) {
-          els.customDeckName.value = file.name.replace(/\.[^.]+$/, '');
-        }
+        if (!els.customDeckName.value.trim()) els.customDeckName.value = file.name.replace(/\.[^.]+$/, '');
         const reader = new FileReader();
-        reader.onload = () => {
-          els.customRawInput.value = String(reader.result || '');
-          updateCustomImportPreview();
-        };
+        reader.onload = () => { els.customRawInput.value = String(reader.result || ''); updateCustomImportPreview(); };
         reader.readAsText(file, 'utf-8');
         els.customFileInput.value = '';
       });
-
       els.btnCustomSample.addEventListener('click', () => {
-        if (!els.customDeckName.value.trim()) els.customDeckName.value = '러시아어 회화 예시';
-        els.customRawInput.value = [
-          'приве́т\t안녕\t쁘리베뜨',
-          'спаси́бо\t감사합니다',
-          'клавиату́ра, 키보드',
-          'программи́ст - 프로그래머',
-          'самолёт\t비행기',
-          'до свида́ния\t안녕히 가세요'
-        ].join('\n');
+        const sampleByLang = {
+          ru: ['приве́т\tHello / 안녕', 'спаси́бо\tThank you / 감사합니다', 'клавиату́ра, Keyboard / 키보드', 'самолёт\tAirplane / 비행기'],
+          uk: ['приві́т\tHello / 안녕', 'дя́кую\tThank you / 감사합니다', 'украї́на\tUkraine / 우크라이나', 'ґа́нок\tPorch / 현관'],
+          el: ['καλημέρα\tGood morning / 좋은 아침', 'ευχαριστώ\tThank you / 감사합니다', 'θάλασσα\tSea / 바다', 'ελλάδα\tGreece / 그리스']
+        };
+        if (!els.customDeckName.value.trim()) els.customDeckName.value = `${t(`layout.${state.prefs.layoutId}`)} Sample`;
+        els.customRawInput.value = (sampleByLang[state.layout.langCode] || sampleByLang.ru).join('\n');
         updateCustomImportPreview();
       });
-
       els.btnCustomSave.addEventListener('click', () => {
         const items = state.lastParsedImport.items;
         if (!items || items.length === 0) return;
-        const name = els.customDeckName.value.trim() || `내 단어장 ${state.customDecks.length + 1}`;
+        const decks = getCustomDecks();
+        const name = els.customDeckName.value.trim() || t('custom.defaultName', { num: decks.length + 1 });
         const id = `d_${Date.now()}`;
-        state.customDecks.unshift({ id, name, items });
+        decks.unshift({ id, name, items });
         saveState();
-
         els.customDeckName.value = '';
         els.customRawInput.value = '';
         updateCustomImportPreview();
         renderCustomDeckList();
-
-        // Jump straight into practicing the newly imported deck!
         state.tab = 'vocab';
         state.deckId = `custom:${id}`;
         renderTabsAndControls();
@@ -3047,52 +2987,40 @@
         startRound();
       });
 
-      // Free type controls
+      // Free type
       els.freetypeInput.addEventListener('input', (e) => {
-        if (
-          state.tab === 'freetype' && state.prefs.inputMode === 'code' &&
-          e.inputType === 'insertText' && performance.now() < suppressFreeInputUntil &&
-          els.freetypeInput.value !== expectedFreeValue
-        ) {
+        if (state.tab === 'freetype' && state.prefs.inputMode === 'code' && e.inputType === 'insertText' && performance.now() < suppressFreeInputUntil && els.freetypeInput.value !== expectedFreeValue) {
           els.freetypeInput.value = expectedFreeValue;
           els.freetypeInput.selectionStart = els.freetypeInput.selectionEnd = expectedFreePos;
         }
-        els.freeCharCount.textContent = `${els.freetypeInput.value.length}자`;
+        els.freeCharCount.textContent = t('free.charCount', { count: els.freetypeInput.value.length });
       });
-      els.btnFreeSpeak.addEventListener('click', () => { const t = els.freetypeInput.value.trim(); if (t) speakRussian(t, 0.9); });
+      els.btnFreeSpeak.addEventListener('click', () => { const txt = els.freetypeInput.value.trim(); if (txt) speakTarget(txt, 0.9); });
       els.btnFreeCopy.addEventListener('click', async () => {
-        const t = els.freetypeInput.value;
-        if (!t) return;
+        const txt = els.freetypeInput.value;
+        if (!txt) return;
         try {
-          await navigator.clipboard.writeText(t);
-          const orig = els.btnFreeCopy.textContent;
-          els.btnFreeCopy.textContent = '복사됨!';
-          setTimeout(() => { els.btnFreeCopy.textContent = orig; }, 1200);
+          await navigator.clipboard.writeText(txt);
+          els.btnFreeCopy.textContent = t('free.copied');
+          setTimeout(() => { els.btnFreeCopy.textContent = t('free.copy'); }, 1200);
         } catch { els.freetypeInput.select(); document.execCommand('copy'); }
       });
-      els.btnFreeClear.addEventListener('click', () => { els.freetypeInput.value = ''; els.freeCharCount.textContent = '0자'; els.freetypeInput.focus(); });
-      document.querySelectorAll('.free-sample').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const sep = els.freetypeInput.value && !els.freetypeInput.value.endsWith(' ') ? ' ' : '';
-          insertAtCursor(els.freetypeInput, sep + btn.dataset.text);
-        });
-      });
+      els.btnFreeClear.addEventListener('click', () => { els.freetypeInput.value = ''; els.freeCharCount.textContent = t('free.charCount', { count: 0 }); els.freetypeInput.focus(); });
 
-      // Stats modal events
+      // Stats modal
       els.btnStatsModal.addEventListener('click', openStatsModal);
       els.btnCloseStats.addEventListener('click', closeStatsModal);
       els.statsModal.addEventListener('click', (e) => { if (e.target === els.statsModal) closeStatsModal(); });
       els.btnResetWords.addEventListener('click', () => {
-        if (!confirm('단어별 경험/복습 기록만 초기화할까요? (키 숙련도와 내 단어장은 유지됩니다)')) return;
-        state.wordStats = {};
+        if (!confirm(t('stats.confirmWords'))) return;
+        ensureLayoutBucket().wordStats = {};
         saveState();
         updateLiveStats();
         openStatsModal();
       });
       els.btnResetStats.addEventListener('click', () => {
-        if (!confirm('저장된 키 숙련도와 단어 기록을 모두 초기화할까요? (내 단어장은 유지됩니다)')) return;
-        state.keyStats = {};
-        state.wordStats = {};
+        if (!confirm(t('stats.confirmAll'))) return;
+        state.statsByLayout[state.prefs.layoutId] = { keyStats: {}, wordStats: {} };
         saveState();
         updateLiveStats();
         renderKeyboardStates();
@@ -3102,10 +3030,10 @@
       // Theme toggle
       function applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        els.btnTheme.textContent = theme === 'dark' ? '라이트' : '다크';
+        els.btnTheme.textContent = theme === 'dark' ? t('btn.themeLight') : t('btn.themeDark');
       }
       const initialTheme = state.prefs.theme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      applyTheme(initialTheme);
+      document.documentElement.setAttribute('data-theme', initialTheme);
       els.btnTheme.addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         state.prefs.theme = next;
@@ -3114,17 +3042,24 @@
         applyTheme(next);
       });
 
-      // Update subtitle with actual word count
-      if (MASTER_WORDS.length > 0) {
-        els.brandSub.textContent = `${MASTER_WORDS.length.toLocaleString()}단어 · 스티커 없이 익히는 러시아어 QWERTY 타자`;
+      // Boot sequence
+      async function boot() {
+        const layoutObj = await ensurePacksLoaded(state.prefs.layoutId, state.prefs.uiLang);
+        compileActiveLayout(layoutObj);
+        hydrateTargetWords();
+        applyTheme(document.documentElement.getAttribute('data-theme'));
+        applyStaticI18n();
+        buildKeyboard();
+        renderTabsAndControls();
+        renderSelectorStrip();
+        renderCustomDeckList();
+        startRound();
       }
 
-      // Init
-      buildKeyboard();
-      renderTabsAndControls();
-      renderSelectorStrip();
-      renderCustomDeckList();
-      startRound();
+      boot().catch(err => {
+        console.error(err);
+        els.promptChars.textContent = 'Failed to load language pack.';
+      });
     })();
   </script>
 </body>

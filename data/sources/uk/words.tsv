@@ -1,0 +1,168 @@
+word	stress	ko	pron_ko	en	pron_en	ru	pron_ru	pos	level	tags
+вода	вода́	물	보다	water	vo-DA	вода	вода	noun	A1	food,nature
+два	два	둘 (2)	드바	two	dva	два	два	num	A1	time
+дім	дім	집	짐	house / home	dim	дом	дим	noun	A1	home
+двір	двір	마당	드비르	yard	dvir	двор	двир	noun	A1	home
+ліс	ліс	숲	리스	forest	lis	лес	лис	noun	A1	nature
+дар	дар	선물 / 재능	다르	gift / talent	dar	дар	дар	noun	A2	society
+пара	па́ра	한 쌍 / 증기	빠라	pair / steam	PA-ra	пара	пара	noun	A1	time
+правда	пра́вда	진실	쁘라브다	truth	PRAV-da	правда	правда	noun	A1	greetings,society
+право	пра́во	권리 / 법	쁘라바	right / law	PRA-vo	право	право	noun	A2	society
+підлога	підло́га	바닥	삐들로하	floor	pid-LO-ha	пол	пидлога	noun	A1	home
+погода	пого́да	날씨	뽀호다	weather	po-HO-da	погода	погода	noun	A1	nature
+дорога	доро́га	길 / 도로	도로하	road / way	do-RO-ha	дорога	дорога	noun	A1	travel
+гора	гора́	산	호라	mountain	ho-RA	гора	гора	noun	A1	nature
+ріка	ріка́	강	리까	river	ri-KA	река	рика	noun	A1	nature
+озеро	о́зеро	호수	오제로	lake	O-ze-ro	озеро	озеро	noun	A1	nature
+дерево	де́рево	나무	데레보	tree	DE-re-vo	дерево	дерево	noun	A1	nature
+вікно	вікно́	창문	비끄노	window	vik-NO	окно	викно	noun	A1	home
+рука	рука́	손 / 팔	루까	hand / arm	ru-KA	рука	рука	noun	A1	people
+нога	нога́	다리 / 발	노하	leg / foot	no-HA	нога	нога	noun	A1	people
+голова	голова́	머리	홀로바	head	ho-lo-VA	голова	голова	noun	A1	people
+друг	друг	친구	드루흐	friend	druh	друг	друг	noun	A1	people
+подруга	по́друга	여자 친구	뽀드루하	female friend	PO-dru-ha	подруга	подруга	noun	A1	people
+урок	уро́к	수업	우로끄	lesson	u-ROK	урок	урок	noun	A1	work
+кава	ка́ва	커피	까바	coffee	KA-va	кофе	кава	noun	A1	food
+піца	пі́ца	피자	삐짜	pizza	PI-tsa	пицца	пица	noun	A1	food
+пісня	пі́сня	노래	삐스냐	song	PIS-nya	песня	писня	noun	A1	society
+рік	рік	해 / 년	리끄	year	rik	год	рик	noun	A1	time
+кіт	кіт	고양이	끼뜨	cat	kit	кот	кит	noun	A1	nature
+літо	лі́то	여름	리또	summer	LI-to	лето	лито	noun	A1	time,nature
+зима	зима́	겨울	즈이마	winter	zy-MA	зима	зыма	noun	A1	time,nature
+весна	весна́	봄	베스나	spring	ves-NA	весна	весна	noun	A1	time,nature
+осінь	о́сінь	가을	오신	autumn	O-sin'	осень	осинь	noun	A1	time,nature
+ранок	ра́нок	아침	라노끄	morning	RA-nok	утро	ранок	noun	A1	time
+вечір	ве́чір	저녁	베치르	evening	VE-chir	вечер	вечир	noun	A1	time
+ніч	ніч	밤	니치	night	nich	ночь	нич	noun	A1	time
+день	день	낮 / 하루	덴	day	den'	день	день	noun	A1	time
+тиждень	ти́ждень	주 / 일주일	뜨이즈덴	week	TYZH-den'	неделя	тыждень	noun	A1	time
+місяць	мі́сяць	달 / 월	미샤찌	month / moon	MI-syats'	месяц / луна	мисяць	noun	A1	time,nature
+час	час	시간	차스	time	chas	время	час	noun	A1	time
+година	годи́на	1시간	호드이나	hour	ho-DY-na	час	годына	noun	A1	time
+хвилина	хвили́на	분 (시간)	흐븰리나	minute	khvy-LY-na	минута	хвылына	noun	A1	time
+привіт	приві́т	안녕	쁘르이비뜨	hi / hello	pry-VIT	привет	прывит	phrase	A1	greetings
+вітаю	віта́ю	환영해요 / 안녕	비따유	greetings / congrats	vi-TA-yu	приветствую	витаю	phrase	A1	greetings
+дякую	дя́кую	감사합니다	댜꾸유	thank you	DYA-ku-yu	спасибо	дякую	phrase	A1	greetings
+будь ласка	будь ла́ска	부탁해요 / 천만에요	부찌 라스까	please / welcome	bud' LAS-ka	пожалуйста	будь ласка	phrase	A1	greetings
+вибачте	ви́бачте	실례합니다 / 죄송해요	븨바치떼	excuse me / sorry	VY-bach-te	извините	выбачте	phrase	A1	greetings
+добрий день	до́брий де́нь	안녕하세요 (낮)	도브르이 덴	good afternoon	DOB-ryy den'	добрый день	добрый день	phrase	A1	greetings
+добрий ранок	до́брий ра́нок	좋은 아침	도브르이 라노끄	good morning	DOB-ryy RA-nok	доброе утро	добрый ранок	phrase	A1	greetings
+добрий вечір	до́брий ве́чір	안녕하세요 (저녁)	도브르이 베치르	good evening	DOB-ryy VE-chir	добрый вечер	добрый вечир	phrase	A1	greetings
+до побачення	до поба́чення	안녕히 가세요	도 뽀바첸냐	goodbye	do po-BA-chen-nya	до свидания	до побачення	phrase	A1	greetings
+на добраніч	на добра́ніч	잘 자요	나 도브라니치	good night	na dob-RA-nich	спокойной ночи	на добранич	phrase	A1	greetings
+так	так	네 / 예	따끄	yes	tak	да	так	adv	A1	greetings,grammar
+ні	ні	아니요	니	no	ni	нет	ни	adv	A1	greetings,grammar
+добре	до́бре	좋아요 / 잘	도브레	good / well	DOB-re	хорошо	добре	adv	A1	greetings,grammar
+чудово	чудо́во	훌륭해요	추도보	wonderful	chu-DO-vo	прекрасно	чудово	adv	A1	greetings
+місто	мі́сто	도시	미스또	city / town	MIS-to	город	мисто	noun	A1	travel
+країна	краї́на	나라 / 국가	끄라이나	country	kra-YI-na	страна	краина	noun	A1	travel,society
+україна	украї́на	우크라이나	우끄라이나	Ukraine	u-kra-YI-na	Украина	Украина	noun	A1	travel,society
+київ	ки́їв	키이우	끄이이우	Kyiv	KY-yiv	Киев	Кыив	noun	A1	travel
+вулиця	ву́лиця	거리	불르이짜	street	VU-ly-tsya	улица	вулыця	noun	A1	travel
+площа	пло́ща	광장	쁠로샤	square	PLO-shcha	площадь	площа	noun	A1	travel
+метро	метро́	지하철	메뜨로	subway / metro	met-RO	метро	метро	noun	A1	travel
+потяг	по́тяг	기차	뽀땨흐	train	PO-tyah	поезд	потяг	noun	A1	travel
+літак	літа́к	비행기	리따끄	airplane	li-TAK	самолёт	литак	noun	A1	travel
+автобус	авто́бус	버스	아우또부스	bus	av-TO-bus	автобус	автобус	noun	A1	travel
+квиток	квито́к	티켓 / 표	끄브이또끄	ticket	kvy-TOK	билет	квыток	noun	A1	travel
+готель	готе́ль	호텔	호뗄	hotel	ho-TEL'	отель	готель	noun	A1	travel
+магазин	магази́н	가게 / 상점	마하즈인	shop / store	ma-ha-ZYN	магазин	магазын	noun	A1	travel
+кафе	кафе́	카페	까페	cafe	ka-FE	кафе	кафе	noun	A1	travel,food
+музей	музе́й	박물관	무제이	museum	mu-ZEY	музей	музей	noun	A1	travel,society
+школа	шко́ла	학교	쉬꼴라	school	SHKO-la	школа	школа	noun	A1	work
+книга	кни́га	책	끄느이하	book	KNY-ha	книга	кныга	noun	A1	work
+слово	сло́во	단어 / 말	슬로보	word	SLO-vo	слово	слово	noun	A1	work
+мова	мо́ва	언어	모바	language	MO-va	язык	мова	noun	A1	work
+людина	люди́на	사람	류드이나	person	lyu-DY-na	человек	людына	noun	A1	people
+мама	ма́ма	엄마	마마	mom	MA-ma	мама	мама	noun	A1	people
+тато	та́то	아빠	따또	dad	TA-to	папа	тато	noun	A1	people
+брат	брат	형 / 남동생	브라뜨	brother	brat	брат	брат	noun	A1	people
+сестра	сестра́	언니 / 여동생	세스뜨라	sister	ses-TRA	сестра	сестра	noun	A1	people
+сім'я	сім'я́	가족	심야	family	sim-YA	семья	симья	noun	A1	people
+м'ясо	м'я́со	고기	먀소	meat	MYA-so	мясо	мясо	noun	A1	food
+хліб	хліб	빵	흘리쁘	bread	khlib	хлеб	хлиб	noun	A1	food
+сир	сир	치즈	스이르	cheese	syr	сыр	сыр	noun	A1	food
+молоко	молоко́	우유	몰로꼬	milk	mo-lo-KO	молоко	молоко	noun	A1	food
+чай	чай	차 (음료)	차이	tea	chay	чай	чай	noun	A1	food
+борщ	борщ	보르시	보르쉬	borscht	borshch	борщ	борщ	noun	A1	food
+яблуко	я́блуко	사과	야블루꼬	apple	YA-blu-ko	яблоко	яблуко	noun	A1	food
+риба	ри́ба	생선	르이바	fish	RY-ba	рыба	рыба	noun	A1	food,nature
+мед	мед	꿀	메뜨	honey	med	мёд	мед	noun	A1	food
+цукор	цу́кор	설탕	쭈꼬르	sugar	TSU-kor	сахар	цукор	noun	A1	food
+сіль	сіль	소금	실	salt	sil'	соль	силь	noun	A1	food
+сонце	со́нце	태양 / 해	손쩨	sun	SON-tse	солнце	сонце	noun	A1	nature
+небо	не́бо	하늘	네보	sky	NE-bo	небо	небо	noun	A1	nature
+море	мо́ре	바다	모레	sea	MO-re	море	море	noun	A1	nature,travel
+сніг	сніг	눈 (기상)	스니흐	snow	snih	снег	сниг	noun	A1	nature
+дощ	дощ	비	도쉬	rain	doshch	дождь	дощ	noun	A1	nature
+вітер	ві́тер	바람	비떼르	wind	VI-ter	ветер	витер	noun	A1	nature
+квітка	кві́тка	꽃	끄비뜨까	flower	KVIT-ka	цветок	квитка	noun	A1	nature
+собака	соба́ка	강아지 / 개	소바까	dog	so-BA-ka	собака	собака	noun	A1	nature
+птах	птах	새	쁘따흐	bird	ptakh	птица	птах	noun	A1	nature
+ґанок	ґа́нок	현관 / 베란다	가노끄	porch	GA-nok	крыльцо	ганок	noun	A2	home
+ґудзик	ґу́дзик	단추	구즈이끄	button	GU-dzyk	пуговица	гудзык	noun	A2	home
+ґрунт	ґрунт	토양 / 땅	그룬뜨	soil / ground	grunt	почва / грунт	грунт	noun	A2	nature
+їжа	ї́жа	음식	이자	food	YI-zha	еда	ижа	noun	A1	food
+їжак	їжа́к	고슴도치	이자끄	hedgehog	yi-ZHAK	ёжик	ижак	noun	A2	nature
+поїзд	по́їзд	기차	뽀이즈뜨	train	PO-yizd	поезд	поизд	noun	A1	travel
+європа	євро́па	유럽	예브로빠	Europe	yev-RO-pa	Европа	Европа	noun	A1	travel
+єднання	єдна́ння	단결 / 통합	예드난냐	unity	yed-NAN-nya	единство	еднання	noun	B1	society
+любов	любо́в	사랑	류보우	love	lyu-BOV	любовь	любов	noun	A1	society
+щастя	ща́стя	행복	샤스땨	happiness	SHCHA-stya	счастье	щастя	noun	A1	society
+світ	світ	세계 / 빛	스비뜨	world / light	svit	мир / свет	свит	noun	A1	society
+життя	життя́	삶 / 인생	즈이땨	life	zhyt-TYA	жизнь	жыття	noun	A1	society
+серце	се́рце	심장 / 마음	세르쩨	heart	SER-tse	сердце	серце	noun	A1	people,society
+робота	робо́та	일 / 직장	로보따	work / job	ro-BO-ta	работа	робота	noun	A1	work
+музика	му́зика	음악	무즈이까	music	MU-zy-ka	музыка	музыка	noun	A1	society
+бути	бу́ти	이다 / 있다	부뜨이	to be	BU-ty	быть	буты	verb	A1	verbs
+знати	зна́ти	알다	즈나뜨이	to know	ZNA-ty	знать	знаты	verb	A1	verbs
+робити	роби́ти	하다 / 만들다	로브이뜨이	to do / make	ro-BY-ty	делать	робыты	verb	A1	verbs
+любити	люби́ти	사랑하다	류브이뜨이	to love	lyu-BY-ty	любить	любыты	verb	A1	verbs
+жити	жи́ти	살다	즈이뜨이	to live	ZHY-ty	жить	жыты	verb	A1	verbs
+читати	чита́ти	읽다	츠이따뜨이	to read	chy-TA-ty	читать	чытаты	verb	A1	verbs,work
+писати	писа́ти	쓰다	쁘이사뜨이	to write	py-SA-ty	писать	пысаты	verb	A1	verbs,work
+говорити	говори́ти	말하다	호보르이뜨이	to speak	ho-vo-RY-ty	говорить	говорыты	verb	A1	verbs
+їсти	ї́сти	먹다	이스뜨이	to eat	YIS-ty	есть	исты	verb	A1	verbs,food
+пити	пи́ти	마시다	쁘이뜨이	to drink	PY-ty	пить	пыты	verb	A1	verbs,food
+йти	йти	가다	이뜨이	to go	yty	идти	йты	verb	A1	verbs,travel
+їхати	ї́хати	타고 가다	이하뜨이	to go (by vehicle)	YI-kha-ty	ехать	ихаты	verb	A1	verbs,travel
+працювати	працюва́ти	일하다	쁘라쮸바뜨이	to work	pra-tsyu-VA-ty	работать	працюваты	verb	A1	verbs,work
+вчити	вчи́ти	배우다 / 가르치다	우츠이뜨이	to learn / teach	VCHY-ty	учить	вчыты	verb	A1	verbs,work
+розуміти	розумі́ти	이해하다	로주미뜨이	to understand	ro-zu-MI-ty	понимать	розумиты	verb	A1	verbs
+великий	вели́кий	큰	벨르이끄이이	big / large	ve-LY-kyy	большой	велыкый	adj	A1	adjectives
+малий	мали́й	작은	말르이이	small	ma-LYY	маленький	малый	adj	A1	adjectives
+новий	нови́й	새로운	노브이이	new	no-VYY	новый	новый	adj	A1	adjectives
+старий	стари́й	오래된	스따르이이	old	sta-RYY	старый	старый	adj	A1	adjectives
+гарний	га́рний	아름다운 / 좋은	하르느이이	beautiful / nice	HAR-nyy	красивый	гарный	adj	A1	adjectives
+теплий	те́плий	따뜻한	떼쁠르이이	warm	TEP-lyy	тёплый	теплый	adj	A1	adjectives,nature
+холодний	холо́дний	차가운	홀로드느이이	cold	kho-LOD-nyy	холодный	холодный	adj	A1	adjectives,nature
+смачний	смачни́й	맛있는	스마치느이이	delicious	smach-NYY	вкусный	смачный	adj	A1	adjectives,food
+білий	бі́лий	하얀색의	빌르이이	white	BI-lyy	белый	билый	adj	A1	adjectives
+чорний	чо́рний	검은색의	초르느이이	black	CHOR-nyy	чёрный	чорный	adj	A1	adjectives
+синій	си́ній	파란색의	스이니이	blue	SY-niy	синий	сыний	adj	A1	adjectives
+жовтий	жо́втий	노란색의	조우뜨이이	yellow	ZHOV-tyy	жёлтый	жовтый	adj	A1	adjectives
+зелений	зеле́ний	초록색의	젤레느이이	green	ze-LE-nyy	зелёный	зелёный	adj	A1	adjectives
+червоний	черво́ний	빨간색의	체르보느이이	red	cher-VO-nyy	красный	червоный	adj	A1	adjectives
+сьогодні	сього́дні	오늘	쇼호드니	today	s'o-HOD-ni	сегодня	сёгодни	adv	A1	time,grammar
+завтра	за́втра	내일	자우뜨라	tomorrow	ZAV-tra	завтра	завтра	adv	A1	time,grammar
+вчора	вчо́ра	어제	우초라	yesterday	VCHO-ra	вчера	вчора	adv	A1	time,grammar
+зараз	за́раз	지금	자라스	now	ZA-raz	сейчас	зараз	adv	A1	time,grammar
+дуже	ду́же	매우 / 아주	두제	very	DU-zhe	очень	дуже	adv	A1	grammar
+тут	тут	여기	뚜뜨	here	tut	здесь	тут	adv	A1	grammar
+там	там	거기	땀	there	tam	там	там	adv	A1	grammar
+де	де	어디에	데	where	de	где	де	adv	A1	grammar
+коли	коли́	언제	꼴르이	when	ko-LY	когда	колы	adv	A1	grammar,time
+чому	чому́	왜	초무	why	cho-MU	почему	чому	adv	A1	grammar
+разом	ра́зом	함께	라좀	together	RA-zom	вместе	разом	adv	A1	grammar
+швидко	шви́дко	빠르게	쉬브이뜨꼬	quickly	SHVYD-ko	быстро	швыдко	adv	A1	grammar
+повільно	пові́льно	천천히	뽀빌노	slowly	po-VIL'-no	медленно	повильно	adv	A1	grammar
+порада	пора́да	조언 / 충고	뽀라다	advice	po-RA-da	совет	порада	noun	A2	society
+довіра	дові́ра	신뢰	도비라	trust	do-VI-ra	доверие	довира	noun	A2	society
+віра	ві́ра	믿음 / 신념	비라	faith / belief	VI-ra	вера	вира	noun	A2	society
+дід	дід	할아버지	지뜨	grandfather	did	дед	дид	noun	A1	people
+діло	ді́ло	일 / 용무	질로	matter / business	DI-lo	дело	дило	noun	A2	work
+підвал	підва́л	지하실	삐드발	basement	pid-VAL	подвал	пидвал	noun	A2	home
+лапа	ла́па	(동물의) 발	라빠	paw	LA-pa	лапа	лапа	noun	A2	nature
+парад	пара́д	퍼레이드 / 행진	빠라뜨	parade	pa-RAD	парад	парад	noun	A2	society
+лава	ла́ва	벤치 / 용암	라바	bench / lava	LA-va	скамья / лава	лава	noun	A2	home,nature
+жара	жара́	무더위	자라	heat	zha-RA	жара	жара	noun	A1	nature
