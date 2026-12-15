@@ -9,12 +9,11 @@ packs for zero-CORS static hosting (GitHub Pages & local file://):
   - data/words.json           (consolidated Russian JSON export)
 
 Supported target languages: ru (Russian), uk (Ukrainian), el (Modern Greek)
-Supported UI locales: ko (Korean), en (English), ru (Russian)
+Supported UI locales: ko, en, ru, ja, zh-CN, zh-TW, es, fr, de
 
 Usage:
   python3 scripts/build_words.py --check
   python3 scripts/build_words.py --add-tsv my_ru_words.tsv
-  python3 scripts/build_words.py --kaikki kaikki-ru.jsonl --kaikki-stages 1,2 --kaikki-limit 500
 """
 
 from __future__ import annotations
@@ -24,13 +23,15 @@ import csv
 import json
 import re
 import sys
-import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 COMBINING_ACUTE = "\u0301"
 LATIN_RE = re.compile(r"[A-Za-z]")
+
+ALL_UI_LOCALES = ("ko", "en", "ru", "ja", "zh-CN", "zh-TW", "es", "fr", "de")
+EXTRA_UI_LOCALES = ("ja", "zh-CN", "zh-TW", "es", "fr", "de")
 
 POS_NORMALIZE = {
     "명사": "noun", "noun": "noun",
@@ -140,7 +141,7 @@ def validate_stress(word: str, stress: str, lang: str) -> tuple[str, int]:
 
 
 # ------------------------------------------------------------------
-# Phonetic Helpers (Russian -> Korean, Russian -> Latin)
+# Phonetic Helpers (Russian -> Korean, Latin, Katakana; UK/EL -> Katakana)
 # ------------------------------------------------------------------
 RU_VOWELS = set("аеёиоуыэюя")
 RU_LATIN_IRREGULAR = {
@@ -196,7 +197,6 @@ def russian_to_latin_pron(word: str, stress_idx: int = -1) -> str:
             if len(vpos) == 1:
                 stress_idx = vpos[0]
 
-    # Simple readable phonetic romanization highlighting stressed vowel
     mapping = {
         "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "ye", "ё": "yo",
         "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
@@ -210,11 +210,9 @@ def russian_to_latin_pron(word: str, stress_idx: int = -1) -> str:
     i = 0
     while i < n:
         ch = w[i]
-        # Handle -ться / -тся -> -tsa
         if w[i:] in {"тся", "ться"}:
             out.append("tsa")
             break
-        # Unstressed о -> a (akan'ye)
         if ch == "о" and stress_idx != -1 and i != stress_idx:
             piece = "a"
         elif ch == "е" and i > 0 and w[i - 1] not in RU_VOWELS and w[i - 1] not in {"ь", "ъ", "-"}:
@@ -303,6 +301,414 @@ def russian_to_korean_pron(ru: str, stress_idx: int = -1) -> str:
 
 
 # ------------------------------------------------------------------
+# Japanese Katakana Pronunciation Engines (RU / UK / EL)
+# ------------------------------------------------------------------
+RU_KANA_IRREGULAR = {
+    "что": "シトー",
+    "сегодня": "スィヴォードニャ",
+    "пожалуйста": "パジャールスタ",
+    "здравствуйте": "ズドラーストヴイチェ",
+    "здравствуй": "ズドラーストヴイ",
+    "конечно": "カネーシナ",
+    "солнце": "ソンツェ",
+    "сердце": "セールツェ",
+    "счастье": "シチャースチエ",
+    "счастливый": "シチャスリーヴィ",
+    "чувство": "チューストヴァ",
+    "чувствовать": "チューストヴァヴァチ",
+    "мужчина": "ムシチーナ",
+    "дождь": "ドーシチ",
+    "счёт": "シチョート",
+    "его": "イヴォー",
+    "её": "イヨー",
+    "всего": "フスィヴォー",
+    "ничего": "ニチヴォー",
+    "хорошо": "ハラショー",
+    "спасибо": "スパスィーバ",
+    "привет": "プリヴェート",
+    "поздно": "ポーズナ",
+    "праздник": "プラーズニク",
+    "лестница": "レースニツァ",
+    "честный": "チェースヌイ",
+    "известный": "イズヴェースヌイ",
+    "грустный": "グルースヌイ",
+    "местный": "メースヌイ",
+    "окрестность": "アクレースナスチ",
+    "россия": "ラッスィーヤ",
+    "москва": "マスクヴァー",
+    "русский": "ルースキー",
+    "молоко": "マラコー",
+    "вода": "ヴァダー",
+    "город": "ゴーラト",
+    "человек": "チェラヴェーク",
+    "время": "ヴレーミャ",
+    "день": "デーニ",
+    "ночь": "ノーチ",
+    "утро": "ウートラ",
+    "вечер": "ヴェーチェル",
+    "до свидания": "ダ・スヴィダーニヤ",
+    "доброе утро": "ドーブラエ・ウートラ",
+    "добрый день": "ドーブルイ・デーニ",
+    "добрый вечер": "ドーブルイ・ヴェーチェル",
+    "спокойной ночи": "スパコーイナイ・ノーチ",
+    "компьютер": "カンピューテル",
+}
+
+CYR_KANA_VOWEL_SOLO = {
+    "а": "ア", "е": "イェ", "ё": "ヨ", "и": "イ", "о": "オ", "у": "ウ",
+    "ы": "ィ", "э": "エ", "ю": "ユ", "я": "ヤ",
+    # Ukrainian extras
+    "є": "イェ", "і": "イ", "ї": "イー",
+}
+
+# Consonant + vowel katakana grid (vowel order: а, е, ё, и, о, у, ы, э, ю, я)
+CYR_KANA_CV: dict[str, dict[str, str]] = {
+    "б": {"а": "バ", "е": "ベ", "ё": "ビョ", "и": "ビ", "о": "ボ", "у": "ブ", "ы": "ブィ", "э": "ベ", "ю": "ビュ", "я": "ビャ"},
+    "в": {"а": "ヴァ", "е": "ヴェ", "ё": "ヴョ", "и": "ヴィ", "о": "ヴォ", "у": "ヴ", "ы": "ヴィ", "э": "ヴェ", "ю": "ヴュ", "я": "ヴャ"},
+    "г": {"а": "ガ", "е": "ゲ", "ё": "ギョ", "и": "ギ", "о": "ゴ", "у": "グ", "ы": "グィ", "э": "ゲ", "ю": "ギュ", "я": "ギャ"},
+    "д": {"а": "ダ", "е": "デ", "ё": "ジョ", "и": "ディ", "о": "ド", "у": "ドゥ", "ы": "ドゥイ", "э": "デ", "ю": "デュ", "я": "ジャ"},
+    "ж": {"а": "ジャ", "е": "ジェ", "ё": "ジョ", "и": "ジ", "о": "ジョ", "у": "ジュ", "ы": "ジ", "э": "ジェ", "ю": "ジュ", "я": "ジャ"},
+    "з": {"а": "ザ", "е": "ゼ", "ё": "ジョ", "и": "ズィ", "о": "ゾ", "у": "ズ", "ы": "ズィ", "э": "ゼ", "ю": "ジュ", "я": "ジャ"},
+    "к": {"а": "カ", "е": "ケ", "ё": "キョ", "и": "キ", "о": "コ", "у": "ク", "ы": "クイ", "э": "ケ", "ю": "キュ", "я": "キャ"},
+    "л": {"а": "ラ", "е": "レ", "ё": "リョ", "и": "リ", "о": "ロ", "у": "ル", "ы": "ルイ", "э": "レ", "ю": "リュ", "я": "リャ"},
+    "м": {"а": "マ", "е": "メ", "ё": "ミョ", "и": "ミ", "о": "モ", "у": "ム", "ы": "ムィ", "э": "メ", "ю": "ミュ", "я": "ミャ"},
+    "н": {"а": "ナ", "е": "ネ", "ё": "ニョ", "и": "ニ", "о": "ノ", "у": "ヌ", "ы": "ヌィ", "э": "ネ", "ю": "ニュ", "я": "ニャ"},
+    "п": {"а": "パ", "е": "ペ", "ё": "ピョ", "и": "ピ", "о": "ポ", "у": "プ", "ы": "プィ", "э": "ペ", "ю": "ピュ", "я": "ピャ"},
+    "р": {"а": "ラ", "е": "レ", "ё": "リョ", "и": "リ", "о": "ロ", "у": "ル", "ы": "ルイ", "э": "レ", "ю": "リュ", "я": "リャ"},
+    "с": {"а": "サ", "е": "セ", "ё": "ショ", "и": "スィ", "о": "ソ", "у": "ス", "ы": "スィ", "э": "セ", "ю": "シュ", "я": "シャ"},
+    "т": {"а": "タ", "е": "テ", "ё": "チョ", "и": "ティ", "о": "ト", "у": "トゥ", "ы": "トゥイ", "э": "テ", "ю": "テュ", "я": "チャ"},
+    "ф": {"а": "ファ", "е": "フェ", "ё": "フィョ", "и": "フィ", "о": "フォ", "у": "フ", "ы": "フィ", "э": "フェ", "ю": "フュ", "я": "フィャ"},
+    "х": {"а": "ハ", "е": "ヘ", "ё": "ヒョ", "и": "ヒ", "о": "ホ", "у": "フ", "ы": "フイ", "э": "ヘ", "ю": "ヒュ", "я": "ヒャ"},
+    "ц": {"а": "ツァ", "е": "ツェ", "ё": "ツォ", "и": "ツィ", "о": "ツォ", "у": "ツ", "ы": "ツィ", "э": "ツェ", "ю": "ツュ", "я": "ツャ"},
+    "ч": {"а": "チャ", "е": "チェ", "ё": "チョ", "и": "チ", "о": "チョ", "у": "チュ", "ы": "チ", "э": "チェ", "ю": "チュ", "я": "チャ"},
+    "ш": {"а": "シャ", "е": "シェ", "ё": "ショ", "и": "シ", "о": "ショ", "у": "シュ", "ы": "シ", "э": "シェ", "ю": "シュ", "я": "シャ"},
+    "щ": {"а": "シチャ", "е": "シチェ", "ё": "シチョ", "и": "シチ", "о": "シチョ", "у": "シチュ", "ы": "シチ", "э": "シチェ", "ю": "シチュ", "я": "シチャ"},
+}
+
+CYR_KANA_CODA_MID = {
+    "б": "ブ", "в": "ヴ", "г": "グ", "ґ": "グ", "д": "ド", "ж": "ジ", "з": "ズ",
+    "й": "イ", "к": "ク", "л": "ル", "м": "ム", "н": "ン", "п": "プ", "р": "ル",
+    "с": "ス", "т": "ト", "ф": "フ", "х": "フ", "ц": "ツ", "ч": "チ", "ш": "シ", "щ": "シチ",
+}
+CYR_KANA_CODA_FINAL = {
+    **CYR_KANA_CODA_MID,
+    "б": "プ", "в": "フ", "г": "ク", "д": "ト", "ж": "シ", "з": "ス",
+}
+CYR_KANA_SOFT_END = {
+    "л": "リ", "н": "ニ", "р": "リ", "т": "チ", "д": "ジ", "с": "シ", "з": "ジ",
+    "б": "ピ", "п": "ピ", "в": "フィ", "ф": "フィ", "м": "ミ",
+}
+
+
+def russian_to_katakana_pron(word: str, stress_idx: int = -1) -> str:
+    low_full = word.lower().strip()
+    if low_full in RU_KANA_IRREGULAR:
+        return RU_KANA_IRREGULAR[low_full]
+    parts = word.strip().split()
+    if len(parts) > 1:
+        return "・".join(russian_to_katakana_pron(p, -1) for p in parts)
+    w = low_full
+    if not w:
+        return ""
+    if stress_idx < 0:
+        yo = w.find("ё")
+        if yo != -1:
+            stress_idx = yo
+        else:
+            vpos = [i for i, c in enumerate(w) if c in RU_VOWELS]
+            if len(vpos) == 1:
+                stress_idx = vpos[0]
+
+    vowel_count = sum(1 for c in w if c in RU_VOWELS)
+    out: list[str] = []
+    i = 0
+    n = len(w)
+    while i < n:
+        ch = w[i]
+        if ch in {"-", "ъ"}:
+            i += 1
+            continue
+        if ch == "ь":
+            i += 1
+            continue
+        # -ться / -тся -> ツァ
+        if w[i:] in {"тся", "ться"}:
+            out.append("ツァ")
+            break
+        # Adjectival genitive -ого / -его
+        if w[i:] in {"ого", "его"} and n >= 4:
+            if w[i:] == "ого":
+                out.append("オーヴァ" if i == stress_idx else "アヴァ")
+            else:
+                out.append("エーヴァ" if i == stress_idx else "イヴァ")
+            break
+        if ch in RU_VOWELS:
+            v = "а" if (ch == "о" and stress_idx != -1 and i != stress_idx) else ch
+            piece = "エ" if (v == "е" and i > 0 and w[i - 1] not in RU_VOWELS and w[i - 1] not in {"ь", "ъ", "-"}) else CYR_KANA_VOWEL_SOLO[v]
+            if v == "и" and i > 0 and w[i - 1] == "ь":
+                piece = "イ"
+            out.append(piece)
+            if i == stress_idx and vowel_count >= 2 and not piece.endswith("ー") and not (i + 1 < n and w[i + 1] == "й"):
+                out.append("ー")
+            i += 1
+            continue
+        if ch == "й":
+            out.append("イ")
+            i += 1
+            continue
+        if ch in CYR_KANA_CV and i + 1 < n and w[i + 1] in RU_VOWELS:
+            v_idx = i + 1
+            v = "а" if (w[v_idx] == "о" and stress_idx != -1 and v_idx != stress_idx) else w[v_idx]
+            piece = CYR_KANA_CV[ch][v]
+            out.append(piece)
+            if v_idx == stress_idx and vowel_count >= 2 and not piece.endswith("ー") and not (v_idx + 1 < n and w[v_idx + 1] == "й"):
+                out.append("ー")
+            i += 2
+            continue
+        # Consonant followed by ь
+        if i + 1 < n and w[i + 1] == "ь":
+            if i + 2 < n and w[i + 2] in RU_VOWELS:
+                # e.g. семью, платье -> consonant + soft glide
+                piece = CYR_KANA_SOFT_END.get(ch, CYR_KANA_CODA_MID.get(ch, ""))
+                if piece:
+                    out.append(piece)
+                i += 2
+                continue
+            piece = CYR_KANA_SOFT_END.get(ch, CYR_KANA_CODA_FINAL.get(ch, ""))
+            if piece:
+                out.append(piece)
+            i += 2
+            continue
+        is_end = (i == n - 1)
+        sym = (CYR_KANA_CODA_FINAL if is_end else CYR_KANA_CODA_MID).get(ch, "")
+        if sym:
+            out.append(sym)
+        i += 1
+    return "".join(out)
+
+
+UK_VOWELS = set("аеєиіїоуюя")
+UK_KANA_CV = {
+    **CYR_KANA_CV,
+    # Ukrainian г is glottal/pharyngeal h; ґ is hard g
+    "г": {"а": "ハ", "е": "ヘ", "є": "ヒェ", "и": "ヒ", "і": "ヒ", "ї": "ヒ", "о": "ホ", "у": "フ", "ю": "ヒュ", "я": "ヒャ"},
+    "ґ": {"а": "ガ", "е": "ゲ", "є": "ギェ", "и": "ギ", "і": "ギ", "ї": "ギ", "о": "ゴ", "у": "グ", "ю": "ギュ", "я": "ギャ"},
+}
+for _c, _row in list(UK_KANA_CV.items()):
+    if "і" not in _row:
+        _row = dict(_row)
+        _row["і"] = _row["и"]
+        _row["є"] = _row["е"]
+        _row["ї"] = _row["и"]
+        # Ukrainian 'и' is close-mid front-central (distinct from Russian 'и')
+        UK_KANA_CV[_c] = _row
+
+
+def ukrainian_to_katakana_pron(word: str, stress_idx: int = -1) -> str:
+    parts = word.strip().split()
+    if len(parts) > 1:
+        return "・".join(ukrainian_to_katakana_pron(p, -1) for p in parts)
+    w = word.lower().strip()
+    if not w:
+        return ""
+    if stress_idx < 0:
+        vpos = [i for i, c in enumerate(w) if c in UK_VOWELS]
+        if len(vpos) == 1:
+            stress_idx = vpos[0]
+
+    vowel_count = sum(1 for c in w if c in UK_VOWELS)
+    out: list[str] = []
+    i = 0
+    n = len(w)
+    while i < n:
+        ch = w[i]
+        if ch in {"-", "'", "ь"}:
+            i += 1
+            continue
+        if w[i:] in {"ться", "тся"}:
+            out.append("ツァ")
+            break
+        if ch in UK_VOWELS:
+            piece = CYR_KANA_VOWEL_SOLO.get(ch, "")
+            out.append(piece)
+            if i == stress_idx and vowel_count >= 2 and not piece.endswith("ー") and not (i + 1 < n and w[i + 1] == "й"):
+                out.append("ー")
+            i += 1
+            continue
+        if ch == "й":
+            out.append("イ")
+            i += 1
+            continue
+        if ch in UK_KANA_CV and i + 1 < n and w[i + 1] in UK_VOWELS:
+            v_idx = i + 1
+            piece = UK_KANA_CV[ch][w[v_idx]]
+            out.append(piece)
+            if v_idx == stress_idx and vowel_count >= 2 and not piece.endswith("ー") and not (v_idx + 1 < n and w[v_idx + 1] == "й"):
+                out.append("ー")
+            i += 2
+            continue
+        if i + 1 < n and w[i + 1] == "ь":
+            piece = CYR_KANA_SOFT_END.get(ch, CYR_KANA_CODA_MID.get(ch, ""))
+            if piece:
+                out.append(piece)
+            i += 2
+            continue
+        if ch == "г":
+            out.append("フ")
+        elif ch == "в" and (i == n - 1 or w[i + 1] not in UK_VOWELS):
+            out.append("ウ")
+        else:
+            sym = CYR_KANA_CODA_MID.get(ch, "")
+            if sym:
+                out.append(sym)
+        i += 1
+    return "".join(out)
+
+
+EL_VOICELESS = set("πτκφθχσςξψ")
+EL_KANA_CV: dict[str, dict[str, str]] = {
+    "β": {"a": "ヴァ", "e": "ヴェ", "i": "ヴィ", "o": "ヴォ", "u": "ヴ"},
+    "γ": {"a": "ガ", "e": "イェ", "i": "イ", "o": "ゴ", "u": "グ"},
+    "δ": {"a": "ザ", "e": "ゼ", "i": "ジ", "o": "ゾ", "u": "ズ"},
+    "ζ": {"a": "ザ", "e": "ゼ", "i": "ジ", "o": "ゾ", "u": "ズ"},
+    "θ": {"a": "サ", "e": "セ", "i": "シ", "o": "ソ", "u": "ス"},
+    "κ": {"a": "カ", "e": "ケ", "i": "キ", "o": "コ", "u": "ク"},
+    "λ": {"a": "ラ", "e": "レ", "i": "リ", "o": "ロ", "u": "ル"},
+    "μ": {"a": "マ", "e": "メ", "i": "ミ", "o": "モ", "u": "ム"},
+    "ν": {"a": "ナ", "e": "ネ", "i": "ニ", "o": "ノ", "u": "ヌ"},
+    "ξ": {"a": "クサ", "e": "クセ", "i": "クスィ", "o": "クソ", "u": "クス"},
+    "π": {"a": "パ", "e": "ペ", "i": "ピ", "o": "ポ", "u": "プ"},
+    "ρ": {"a": "ラ", "e": "レ", "i": "リ", "o": "ロ", "u": "ル"},
+    "σ": {"a": "サ", "e": "セ", "i": "スィ", "o": "ソ", "u": "ス"},
+    "τ": {"a": "タ", "e": "テ", "i": "ティ", "o": "ト", "u": "トゥ"},
+    "φ": {"a": "ファ", "e": "フェ", "i": "フィ", "o": "フォ", "u": "フ"},
+    "χ": {"a": "ハ", "e": "ヘ", "i": "ヒ", "o": "ホ", "u": "フ"},
+    "ψ": {"a": "プサ", "e": "プセ", "i": "プスィ", "o": "プソ", "u": "プス"},
+    "b": {"a": "バ", "e": "ベ", "i": "ビ", "o": "ボ", "u": "ブ"},
+    "d": {"a": "ダ", "e": "デ", "i": "ディ", "o": "ド", "u": "ドゥ"},
+    "g": {"a": "ガ", "e": "ゲ", "i": "ギ", "o": "ゴ", "u": "グ"},
+    "ts": {"a": "ツァ", "e": "ツェ", "i": "ツィ", "o": "ツォ", "u": "ツ"},
+    "dz": {"a": "ザ", "e": "ゼ", "i": "ジ", "o": "ゾ", "u": "ズ"},
+}
+EL_KANA_VOWEL = {"a": "ア", "e": "エ", "i": "イ", "o": "オ", "u": "ウ"}
+EL_KANA_CODA = {
+    "β": "ヴ", "γ": "グ", "δ": "ズ", "ζ": "ズ", "θ": "ス", "κ": "ク", "λ": "ル",
+    "μ": "ム", "ν": "ン", "ξ": "クス", "π": "プ", "ρ": "ル", "σ": "ス", "ς": "ス",
+    "τ": "ト", "φ": "フ", "χ": "フ", "ψ": "プス", "b": "ブ", "d": "ド", "g": "グ",
+    "ts": "ツ", "dz": "ズ",
+}
+
+
+def greek_to_katakana_pron(word: str, stress_idx: int = -1) -> str:
+    parts = word.strip().split()
+    if len(parts) > 1:
+        return "・".join(greek_to_katakana_pron(p, -1) for p in parts)
+    w = strip_diacritics(word.lower().strip(), "el")
+    if not w:
+        return ""
+
+    # Tokenize into phonetic tokens: ('V', vowel_code, is_stressed) or ('C', cons_code, False)
+    tokens: list[tuple[str, str, bool]] = []
+    i = 0
+    n = len(w)
+    while i < n:
+        pair = w[i:i + 2]
+        if pair == "ου":
+            tokens.append(("V", "u", stress_idx in (i, i + 1)))
+            i += 2
+            continue
+        if pair == "αι":
+            tokens.append(("V", "e", stress_idx in (i, i + 1)))
+            i += 2
+            continue
+        if pair in {"ει", "οι", "υι"}:
+            tokens.append(("V", "i", stress_idx in (i, i + 1)))
+            i += 2
+            continue
+        if pair in {"αυ", "ευ"}:
+            vcode = "a" if pair == "αυ" else "e"
+            tokens.append(("V", vcode, stress_idx in (i, i + 1)))
+            nxt = w[i + 2] if i + 2 < n else ""
+            tokens.append(("C", "φ" if (not nxt or nxt in EL_VOICELESS) else "β", False))
+            i += 2
+            continue
+        if pair == "μπ":
+            if i > 0:
+                tokens.append(("C", "ν", False))
+            tokens.append(("C", "b", False))
+            i += 2
+            continue
+        if pair == "ντ":
+            if i > 0:
+                tokens.append(("C", "ν", False))
+            tokens.append(("C", "d", False))
+            i += 2
+            continue
+        if pair in {"γκ", "γγ"}:
+            if i > 0:
+                tokens.append(("C", "ν", False))
+            tokens.append(("C", "g", False))
+            i += 2
+            continue
+        if pair == "τσ":
+            tokens.append(("C", "ts", False))
+            i += 2
+            continue
+        if pair == "τζ":
+            tokens.append(("C", "dz", False))
+            i += 2
+            continue
+        # Double identical consonants in Modern Greek pronounce as single
+        if i + 1 < n and w[i] == w[i + 1] and w[i] in EL_KANA_CV:
+            i += 1
+            continue
+        ch = w[i]
+        if ch in "α":
+            tokens.append(("V", "a", i == stress_idx))
+        elif ch == "ε":
+            tokens.append(("V", "e", i == stress_idx))
+        elif ch in "ηιυ":
+            tokens.append(("V", "i", i == stress_idx))
+        elif ch in "οω":
+            tokens.append(("V", "o", i == stress_idx))
+        elif ch in EL_KANA_CODA:
+            tokens.append(("C", ch, False))
+        i += 1
+
+    vcount = sum(1 for kind, _, _ in tokens if kind == "V")
+    out: list[str] = []
+    j = 0
+    m = len(tokens)
+    while j < m:
+        kind, val, stressed = tokens[j]
+        if kind == "V":
+            out.append(EL_KANA_VOWEL[val])
+            if stressed and vcount >= 2:
+                out.append("ー")
+            j += 1
+        elif kind == "C" and val in EL_KANA_CV and j + 1 < m and tokens[j + 1][0] == "V":
+            _, vval, vstress = tokens[j + 1]
+            out.append(EL_KANA_CV[val][vval])
+            if vstress and vcount >= 2:
+                out.append("ー")
+            j += 2
+        else:
+            out.append(EL_KANA_CODA.get(val, ""))
+            j += 1
+    return "".join(out)
+
+
+def auto_katakana(word: str, lang: str, stress_idx: int = -1) -> str:
+    if lang == "ru":
+        return russian_to_katakana_pron(word, stress_idx)
+    if lang == "uk":
+        return ukrainian_to_katakana_pron(word, stress_idx)
+    if lang == "el":
+        return greek_to_katakana_pron(word, stress_idx)
+    return ""
+
+
+# ------------------------------------------------------------------
 # Loaders
 # ------------------------------------------------------------------
 def load_ru_sources(sources_dir: Path, extra_tsvs: list[Path]) -> list[dict[str, Any]]:
@@ -352,7 +758,12 @@ def load_ru_sources(sources_dir: Path, extra_tsvs: list[Path]) -> list[dict[str,
     return rows
 
 
-def load_key_value_tsv(path: Path, key_col: str, val_col: str, val2_col: str | None = None) -> dict[str, tuple[str, str]]:
+def load_key_value_tsv(
+    path: Path,
+    key_cols: tuple[str, ...],
+    val_cols: tuple[str, ...],
+    pron_cols: tuple[str, ...] = ("pron", "pron_en"),
+) -> dict[str, tuple[str, str]]:
     out: dict[str, tuple[str, str]] = {}
     if not path.exists():
         return out
@@ -361,11 +772,23 @@ def load_key_value_tsv(path: Path, key_col: str, val_col: str, val2_col: str | N
         for raw in reader:
             if not raw:
                 continue
-            k = (raw.get(key_col) or "").strip().lower()
+            k = ""
+            for kc in key_cols:
+                if raw.get(kc):
+                    k = raw[kc].strip().lower()
+                    break
             if not k or k.startswith("#"):
                 continue
-            v1 = (raw.get(val_col) or "").strip()
-            v2 = (raw.get(val2_col) or "").strip() if val2_col else ""
+            v1 = ""
+            for vc in val_cols:
+                if raw.get(vc):
+                    v1 = raw[vc].strip()
+                    break
+            v2 = ""
+            for pc in pron_cols:
+                if raw.get(pc):
+                    v2 = raw[pc].strip()
+                    break
             if v1:
                 out[k] = (v1, v2)
     return out
@@ -415,10 +838,21 @@ def load_multilang_tsv(path: Path, lang: str) -> list[dict[str, Any]]:
     return rows
 
 
-def load_sentences(path: Path, lang: str, en_map: dict[str, tuple[str, str]] | None = None) -> dict[str, list[dict[str, str]]]:
-    res: dict[str, list[dict[str, str]]] = {"ko": [], "en": [], "ru": []}
+def load_sentences(
+    path: Path,
+    lang: str,
+    locales_src_dir: Path,
+    en_map: dict[str, tuple[str, str]] | None = None,
+) -> dict[str, list[dict[str, str]]]:
+    res: dict[str, list[dict[str, str]]] = {ui: [] for ui in ALL_UI_LOCALES}
     if not path.exists():
         return res
+
+    extra_sent_maps: dict[str, dict[str, tuple[str, str]]] = {}
+    for ui in EXTRA_UI_LOCALES:
+        p = locales_src_dir / f"{lang}_sentences_{ui}.tsv"
+        extra_sent_maps[ui] = load_key_value_tsv(p, ("word", "ru"), ("mean", ui), ("pron", f"pron_{ui}"))
+
     cfg = TARGET_CONFIGS[lang]
     allowed = cfg["alphabet"] | cfg["extra_sent_chars"] | set("0123456789")
     with path.open("r", encoding="utf-8") as f:
@@ -452,6 +886,19 @@ def load_sentences(path: Path, lang: str, en_map: dict[str, tuple[str, str]] | N
             res["ko"].append({"word": plain, "stress": stress, "mean": ko, "pron": pron_ko})
             res["en"].append({"word": plain, "stress": stress, "mean": en or ko, "pron": pron_en})
             res["ru"].append({"word": plain, "stress": stress, "mean": ru_tr if lang != "ru" else "", "pron": ""})
+
+            for ui in EXTRA_UI_LOCALES:
+                hit = extra_sent_maps[ui].get(plain.lower())
+                m = hit[0] if hit else ""
+                p = hit[1] if hit else ""
+                if not p:
+                    if ui == "ja":
+                        # Auto-generate Katakana sentence fallback if not curated
+                        clean_words = re.sub(r"[^\w\s'-]", "", plain)
+                        p = auto_katakana(clean_words, lang)
+                    else:
+                        p = pron_en
+                res[ui].append({"word": plain, "stress": stress, "mean": m, "pron": p})
     return res
 
 
@@ -481,6 +928,21 @@ def dedupe_and_sort(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return deduped
 
 
+def attach_extra_locale_packs(entries: list[dict[str, Any]], lang: str, locales_src_dir: Path) -> None:
+    for ui in EXTRA_UI_LOCALES:
+        tsv_path = locales_src_dir / f"{lang}_{ui}.tsv"
+        kv = load_key_value_tsv(tsv_path, ("word", "ru"), ("mean", ui), ("pron", f"pron_{ui}"))
+        for e in entries:
+            hit = kv.get(e["word"].lower())
+            e[f"mean_{ui}"] = hit[0] if hit else ""
+            if hit and hit[1]:
+                e[f"pron_{ui}"] = hit[1]
+            elif ui == "ja":
+                e[f"pron_{ui}"] = auto_katakana(e["word"], lang, e["stressIdx"])
+            else:
+                e[f"pron_{ui}"] = e.get("pron_en", "")
+
+
 def write_target_bundle(
     out_dir: Path,
     lang: str,
@@ -508,36 +970,46 @@ def write_target_bundle(
     )
     (out_dir / "words.js").write_text(core_js, encoding="utf-8")
 
-    missing_en = []
-    missing_ko = []
-    for ui in ("ko", "en", "ru"):
+    missing_by_ui: dict[str, list[str]] = {}
+    missing_sent_by_ui: dict[str, int] = {}
+
+    for ui in ALL_UI_LOCALES:
         meanings: dict[str, str] = {}
         prons: dict[str, str] = {}
+        missing_words: list[str] = []
+
         for e in entries:
             k = e["word"].lower()
-            if ui == "ko":
-                m = e.get("mean_ko", "")
-                p = e.get("pron_ko", "")
+            if ui == "ru" and lang == "ru":
+                # Immersion mode for native Russian UI on Russian target
+                meanings[k] = ""
+                prons[k] = ""
+            elif ui == "ru":
+                m = e.get("mean_ru", "")
                 if not m:
-                    missing_ko.append(e["word"])
-                meanings[k] = m
-                prons[k] = p
-            elif ui == "en":
-                m = e.get("mean_en", "")
-                p = e.get("pron_en", "")
-                if not m:
-                    missing_en.append(e["word"])
-                meanings[k] = m or e.get("mean_ko", "")
-                prons[k] = p
+                    missing_words.append(e["word"])
+                meanings[k] = m or e.get("mean_en", "")
+                prons[k] = e.get("pron_ru", "")
             else:
-                # Russian UI: for Russian target = immersion (no translation crutch); for uk/el = Russian translation
-                meanings[k] = "" if lang == "ru" else (e.get("mean_ru", "") or e.get("mean_en", ""))
-                prons[k] = "" if lang == "ru" else e.get("pron_ru", "")
+                m = e.get(f"mean_{ui}", "")
+                p = e.get(f"pron_{ui}", "")
+                if not m:
+                    missing_words.append(e["word"])
+                meanings[k] = m or e.get("mean_en", "") or e.get("mean_ko", "")
+                prons[k] = p
+
+        sents = sentences_by_ui.get(ui, [])
+        if not (ui == "ru" and lang == "ru"):
+            miss_s = sum(1 for s in sents if not s.get("mean"))
+            if miss_s:
+                missing_sent_by_ui[ui] = miss_s
+        if missing_words:
+            missing_by_ui[ui] = missing_words
 
         loc_payload = {
             "meanings": meanings,
             "prons": prons,
-            "sentences": sentences_by_ui.get(ui, []),
+            "sentences": sents,
         }
         loc_js = (
             f"// Auto-generated by scripts/build_words.py ({lang}:{ui})\n"
@@ -546,24 +1018,32 @@ def write_target_bundle(
         )
         (out_dir / f"loc.{ui}.js").write_text(loc_js, encoding="utf-8")
 
-    if check_strict and (missing_ko or missing_en):
-        print(f"ERROR [{lang}]: missing ko={len(missing_ko)} ({missing_ko[:8]}), missing en={len(missing_en)} ({missing_en[:8]})", file=sys.stderr)
+    if check_strict and (missing_by_ui or missing_sent_by_ui):
+        for ui, miss in missing_by_ui.items():
+            print(f"ERROR [{lang}:{ui}]: missing {len(miss)} word meanings (first 8: {miss[:8]})", file=sys.stderr)
+        for ui, cnt in missing_sent_by_ui.items():
+            print(f"ERROR [{lang}:{ui}]: missing {cnt} sentence translations", file=sys.stderr)
         sys.exit(1)
 
     st_counts = Counter(e["stage"] for e in entries)
-    print(f"[{lang}] Built {len(entries)} words, {len(sentences_by_ui['ko'])} sentences | stages={dict(sorted(st_counts.items()))} | missing_en={len(missing_en)}")
+    miss_summary = {ui: len(m) for ui, m in missing_by_ui.items()}
+    print(
+        f"[{lang}] Built {len(entries)} words, {len(sentences_by_ui['ko'])} sentences "
+        f"x {len(ALL_UI_LOCALES)} locales | stages={dict(sorted(st_counts.items()))} | missing={miss_summary}"
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build multi-layout & multi-locale vocabulary bundles.")
     parser.add_argument("--sources-dir", type=Path, default=Path("data/sources"))
+    parser.add_argument("--locales-src-dir", type=Path, default=Path("data/locales_src"))
     parser.add_argument("--add-tsv", type=Path, action="append", default=[])
-    parser.add_argument("--check", action="store_true", help="Fail if any word is missing ko or en translation")
+    parser.add_argument("--check", action="store_true", help="Fail if any word or sentence is missing in any UI locale")
     args = parser.parse_args()
 
     # 1. Russian (ru)
     ru_rows = dedupe_and_sort(load_ru_sources(args.sources_dir, args.add_tsv))
-    ru_en_map = load_key_value_tsv(Path("data/locales_src/ru_en.tsv"), "ru", "en", "pron_en")
+    ru_en_map = load_key_value_tsv(args.locales_src_dir / "ru_en.tsv", ("ru", "word"), ("en", "mean"), ("pron_en", "pron"))
     for e in ru_rows:
         hit = ru_en_map.get(e["word"].lower())
         if hit:
@@ -572,18 +1052,21 @@ def main() -> int:
         else:
             e["mean_en"] = ""
             e["pron_en"] = russian_to_latin_pron(e["word"], e["stressIdx"])
+    attach_extra_locale_packs(ru_rows, "ru", args.locales_src_dir)
 
-    ru_sent_en_map = load_key_value_tsv(Path("data/locales_src/ru_sentences_en.tsv"), "ru", "en", "pron_en")
-    ru_sents = load_sentences(Path("data/sentences.tsv"), "ru", ru_sent_en_map)
+    ru_sent_en_map = load_key_value_tsv(args.locales_src_dir / "ru_sentences_en.tsv", ("ru", "word"), ("en", "mean"), ("pron_en", "pron"))
+    ru_sents = load_sentences(Path("data/sentences.tsv"), "ru", args.locales_src_dir, ru_sent_en_map)
     write_target_bundle(Path("data/ru"), "ru", ru_rows, ru_sents, args.check)
 
     # Maintain consolidated data/words.json for tooling
     json_payload = {
-        "meta": {"totalWords": len(ru_rows), "totalSentences": len(ru_sents["ko"])},
+        "meta": {"totalWords": len(ru_rows), "totalSentences": len(ru_sents["ko"]), "locales": list(ALL_UI_LOCALES)},
         "words": [
             {
                 "ru": e["word"], "stress": e["stress"], "ko": e["mean_ko"], "en": e["mean_en"],
-                "pron_ko": e["pron_ko"], "pron_en": e["pron_en"],
+                "ja": e.get("mean_ja", ""), "zh-CN": e.get("mean_zh-CN", ""), "zh-TW": e.get("mean_zh-TW", ""),
+                "es": e.get("mean_es", ""), "fr": e.get("mean_fr", ""), "de": e.get("mean_de", ""),
+                "pron_ko": e["pron_ko"], "pron_en": e["pron_en"], "pron_ja": e.get("pron_ja", ""),
                 "pos": e["pos"], "level": e["level"], "tags": e["tags"], "stage": e["stage"], "freq": e["freq"],
             }
             for e in ru_rows
@@ -596,14 +1079,16 @@ def main() -> int:
     uk_tsv = args.sources_dir / "uk" / "words.tsv"
     if uk_tsv.exists():
         uk_rows = dedupe_and_sort(load_multilang_tsv(uk_tsv, "uk"))
-        uk_sents = load_sentences(args.sources_dir / "uk" / "sentences.tsv", "uk")
+        attach_extra_locale_packs(uk_rows, "uk", args.locales_src_dir)
+        uk_sents = load_sentences(args.sources_dir / "uk" / "sentences.tsv", "uk", args.locales_src_dir)
         write_target_bundle(Path("data/uk"), "uk", uk_rows, uk_sents, args.check)
 
     # 3. Modern Greek (el)
     el_tsv = args.sources_dir / "el" / "words.tsv"
     if el_tsv.exists():
         el_rows = dedupe_and_sort(load_multilang_tsv(el_tsv, "el"))
-        el_sents = load_sentences(args.sources_dir / "el" / "sentences.tsv", "el")
+        attach_extra_locale_packs(el_rows, "el", args.locales_src_dir)
+        el_sents = load_sentences(args.sources_dir / "el" / "sentences.tsv", "el", args.locales_src_dir)
         write_target_bundle(Path("data/el"), "el", el_rows, el_sents, args.check)
 
     return 0

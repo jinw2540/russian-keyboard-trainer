@@ -43,5 +43,33 @@ window.BASE_KEYBOARDS = {
       KeyZ: 'W', KeyX: 'X', KeyC: 'C', KeyV: 'V', KeyB: 'B', KeyN: 'N', KeyM: ',',
       Comma: ';', Period: ':', Slash: '!'
     }
+  },
+  jis: {
+    id: 'jis',
+    label: 'JIS (JP)',
+    legends: {
+      Backquote: '半', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5',
+      Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0', Minus: '-', Equal: '^',
+      KeyQ: 'Q', KeyW: 'W', KeyE: 'E', KeyR: 'R', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyI: 'I', KeyO: 'O', KeyP: 'P',
+      BracketLeft: '@', BracketRight: '[', Backslash: ']',
+      KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L',
+      Semicolon: ';', Quote: ':',
+      KeyZ: 'Z', KeyX: 'X', KeyC: 'C', KeyV: 'V', KeyB: 'B', KeyN: 'N', KeyM: 'M',
+      Comma: ',', Period: '.', Slash: '/'
+    }
+  },
+  es: {
+    id: 'es',
+    label: 'QWERTY (ES)',
+    legends: {
+      Backquote: 'º', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4', Digit5: '5',
+      Digit6: '6', Digit7: '7', Digit8: '8', Digit9: '9', Digit0: '0', Minus: "'", Equal: '¡',
+      KeyQ: 'Q', KeyW: 'W', KeyE: 'E', KeyR: 'R', KeyT: 'T', KeyY: 'Y', KeyU: 'U', KeyI: 'I', KeyO: 'O', KeyP: 'P',
+      BracketLeft: '`', BracketRight: '+', Backslash: 'ç',
+      KeyA: 'A', KeyS: 'S', KeyD: 'D', KeyF: 'F', KeyG: 'G', KeyH: 'H', KeyJ: 'J', KeyK: 'K', KeyL: 'L',
+      Semicolon: 'Ñ', Quote: '´',
+      KeyZ: 'Z', KeyX: 'X', KeyC: 'C', KeyV: 'V', KeyB: 'B', KeyN: 'N', KeyM: 'M',
+      Comma: ',', Period: '.', Slash: '-'
+    }
   }
 };
